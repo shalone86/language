@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SKITS, LEVELS, COUNTRIES, lineOptions } from "../public/js/data/skits.js";
+import { SKITS, LEVELS, COUNTRIES, TYPES, skitsFor, unlockNeed, lineOptions } from "../public/js/data/skits.js";
 import { fold, tokens } from "../public/js/score.js";
 
 const VOICES = new Set(["estrella", "sirio", "javier", "celeste", "selena", "aquila", "carina", "diana", "nestor", "alvaro"]);
@@ -19,9 +19,21 @@ test("skit ids are unique and every field is filled", () => {
   }
 });
 
-test("every level has enough skits to unlock the next", () => {
-  for (const L of LEVELS.slice(1)) {
-    assert.ok(SKITS.filter((s) => s.level === L.n - 1).length >= L.unlockAfter, `level ${L.n - 1}`);
+test("every level can be unlocked in every country", () => {
+  for (const c of Object.keys(COUNTRIES))
+    for (const L of LEVELS.slice(1)) assert.ok(skitsFor(c, L.n - 1).length >= unlockNeed(c, L.n), `${c} level ${L.n}`);
+});
+
+test("every skit has one of the five types", () => {
+  for (const s of SKITS) assert.ok(TYPES[s.type], `${s.id}: type ${s.type}`);
+  assert.equal(Object.keys(TYPES).length, 5);
+});
+
+test("México is complete: 20 skits per level, 4 of each type", () => {
+  for (const L of LEVELS) {
+    const list = skitsFor("mx", L.n);
+    assert.equal(list.length, 20, `level ${L.n} has ${list.length}`);
+    for (const t of Object.keys(TYPES)) assert.equal(list.filter((s) => s.type === t).length, 4, `level ${L.n} ${t}`);
   }
 });
 

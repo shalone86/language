@@ -366,3 +366,20 @@ a.skit-card:hover { transform: translateY(-3px) rotate(-1deg); border-color: var
 .restore-home .savecode { border: 0; margin: 0; padding: 0; }
 .savecode-new { text-align: left; background: var(--gold-soft); border-color: transparent; }
 .finish .savecode-new .code-row { justify-content: center; }
+
+/* ── country picker and level tabs ── */
+.pick-country h2 { margin-top: 1.2em; }
+.countries { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.country { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; text-align: left; padding: 8px 12px; border-radius: 16px; border: 2px solid var(--border); background: var(--surface); cursor: pointer; box-shadow: var(--shadow); }
+.country .flag { grid-row: 1 / 3; font-size: 1.6rem; }
+.country small { color: var(--muted); font-size: 0.75rem; }
+.country.on { border-color: var(--accent); background: var(--accent-soft); }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 22px 0 4px; position: sticky; top: 60px; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); padding: 6px 0; backdrop-filter: blur(8px); }
+.tab { display: grid; justify-items: center; gap: 0; padding: 8px 4px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface); cursor: pointer; }
+.tab b { font: 800 1.2rem var(--font-display); }
+.tab span { font-size: 0.72rem; font-weight: 700; color: var(--muted); line-height: 1.2; text-align: center; }
+.tab.on { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.tab.on span { color: var(--accent-ink); }
+.tab[aria-disabled="true"] { opacity: 0.55; }
+.type-group h3 { margin: 18px 0 8px; font: 600 1.05rem var(--font-display); }
+.type-group h3 small { font: 400 0.8rem var(--font-body); color: var(--muted); }

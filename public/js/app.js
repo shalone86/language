@@ -1,7 +1,8 @@
 // Skit Spanish by Polar World: practice everyday Spanish out loud in short skits with an AI partner.
 // Plain ES modules, no build step (same setup as the articulation app).
 
-import { SKITS, LEVELS, COUNTRIES, skitById, skitsInLevel, lineOptions } from "./data/skits.js";
+import { SKITS, LEVELS, COUNTRIES, TYPES, skitById, skitsFor, unlockNeed, lineOptions } from "./data/skits.js";
+import { pickNext, dailyOrder } from "./pick.js";
 import { Recorder, micSupported } from "./audio.js";
 import { speak, stop, prefetch, playUrl, browserVoices } from "./tts.js";
 import { health, transcribe, judge } from "./api.js";
@@ -30,22 +31,37 @@ const LOOSE_PASS = 0.5;
 
 // ───────────────────────── progress rules ─────────────────────────
 
-export function levelUnlocked(n) {
+/** The country whose slang you're practicing (Settings or the picker on the home page). */
+const country = () => (COUNTRIES[S.settings().country] ? S.settings().country : "mx");
+
+/** Levels open one at a time, per country: finish a few skits in a level to open the next. */
+export function levelUnlocked(n, c = country()) {
   if (n <= 1 || S.settings().unlockAll) return true;
-  if (!levelUnlocked(n - 1)) return false;
-  const done = skitsInLevel(n - 1).filter((s) => S.skitProgress(s.id).done).length;
-  return done >= LEVELS[n - 1].unlockAfter;
+  if (!levelUnlocked(n - 1, c)) return false;
+  return skitsFor(c, n - 1).filter((s) => S.skitProgress(s.id).done).length >= unlockNeed(c, n);
 }
 
-/** The skit the big "practice" button opens: the first never played, then the one with fewest rounds done. */
+/** The level tab you're on, or the highest open one. */
+function currentLevel(c = country()) {
+  const tab = S.settings().tab ?? 1;
+  const open = LEVELS.map((L) => L.n).filter((n) => levelUnlocked(n, c));
+  const level = open.includes(tab) ? tab : Math.max(...open);
+  // A country that's still being written may have nothing in this level yet: show one that has skits.
+  if (!skitsFor(c, level).length) return open.find((n) => skitsFor(c, n).length) ?? level;
+  return level;
+}
+
+/**
+ * What "Practicar" opens: a fresh skit from your country and level, a different type from
+ * the last one, never the one you just did (see pick.js).
+ */
 function nextSkit(after) {
-  const open = SKITS.filter((s) => levelUnlocked(s.level));
-  const from = after ? open.findIndex((s) => s.id === after) + 1 : 0;
-  const rest = [...open.slice(from), ...open.slice(0, from)];
-  const rounds = (s) => S.skitProgress(s.id).rounds ?? 0;
-  return rest.find((s) => !rounds(s))
-    ?? [...rest].filter((s) => s.id !== after && rounds(s) < 3).sort((a, b) => rounds(a) - rounds(b))[0]
-    ?? rest.find((s) => s.id !== after) ?? open[0];
+  const c = country();
+  let pool = skitsFor(c, currentLevel(c));
+  if (!pool.length) pool = SKITS.filter((s) => s.country === c && levelUnlocked(s.level, c));
+  if (!pool.length) pool = skitsFor("mx", 1);
+  const lastType = (after && skitById(after)?.type) || S.settings().lastType;
+  return pickNext(pool, (id) => S.skitProgress(id), { after, lastType });
 }
 
 const roundsHtml = (n) => `<span class="rounds" aria-label="${n} of 3 rounds done">${[1, 2, 3].map((k) => `<i class="${k <= n ? "on" : ""}"></i>`).join("")}</span>`;
@@ -120,58 +136,87 @@ function confetti(anchor) {
 // ───────────────────────── home ─────────────────────────
 
 function viewHome() {
+  const c = country();
   const next = nextSkit();
   const np = S.skitProgress(next.id);
   const st = S.stats();
+  const tab = currentLevel(c);
   render(`
     <section class="hero">
       <img class="hero-logo" src="icon.svg" alt="" width="112" height="112">
       <p class="eyebrow">Skit Spanish · by Polar World</p>
       <h1>Habla sin miedo.</h1>
       <p class="lede">Real everyday scenes. The AI plays the other person, you play you. Say your lines out loud and the app tells you if they came through.</p>
-      <a class="btn primary big" href="#/skit/${next.id}">▶ ${np.rounds ? `Ronda ${nextRound(np.rounds)}` : "Empezar"}: ${esc(next.title)} ${COUNTRIES[next.country].flag}</a>
+      <a class="btn primary big" href="#/skit/${next.id}">▶ ${np.rounds ? `Ronda ${nextRound(np.rounds)}` : "Practicar"}: ${esc(next.title)} ${COUNTRIES[next.country].flag}</a>
       ${st.due ? `<p><a class="btn" href="#/repaso">🔁 Repaso: ${plural(st.due, "phrase")} to review</a></p>` : ""}
       <p class="stats">
         <a href="#/progreso">🔥 <b>${st.current}</b> day streak</a>
         <a href="#/progreso"><b>${st.words}</b> words</a>
         <a href="#/frases"><b>${st.phrases}</b> frases</a>
-        <a href="#/progreso"><b>${st.roundsDone}</b>/${SKITS.length * 3} rounds</a>
+        <a href="#/progreso"><b>${st.roundsDone}</b> rounds</a>
       </p>
     </section>
     ${savingNotice()}
     ${!S.hasProgress() && !S.cloud().code ? `<details class="note restore-home"><summary>Practiced before and lost your progress? Enter your save code</summary>${codeBoxHtml()}</details>` : ""}
     ${micSupported() ? "" : `<p class="note warn">This browser can’t record audio. You can still listen to every skit; try Chrome, Edge or Safari to speak.</p>`}
-    ${LEVELS.map(levelHtml).join("")}
+    <section class="pick-country" aria-labelledby="pc">
+      <h2 id="pc">¿De dónde es tu slang? <small>pick a country</small></h2>
+      <div class="countries" role="radiogroup" aria-label="Country">
+        ${Object.entries(COUNTRIES).map(([k, v]) => {
+          const n = SKITS.filter((x) => x.country === k).length;
+          return `<button type="button" class="country ${k === c ? "on" : ""}" role="radio" aria-checked="${k === c}" data-country="${k}">
+            <span class="flag" aria-hidden="true">${v.flag}</span><b>${esc(v.name)}</b><small>${n >= 80 ? `${n} skits` : `${plural(n, "skit")} · more coming`}</small></button>`;
+        }).join("")}
+      </div>
+    </section>
+    <div class="tabs" role="tablist" aria-label="Levels">
+      ${LEVELS.map((L) => {
+        const open = levelUnlocked(L.n, c);
+        return `<button type="button" role="tab" class="tab ${L.n === tab ? "on" : ""}" aria-selected="${L.n === tab}" data-tab="${L.n}" ${open ? "" : "aria-disabled=\"true\""}>
+          <b>${open ? L.n : "🔒"}</b><span>${esc(L.name)}</span></button>`;
+      }).join("")}
+    </div>
+    ${levelHtml(LEVELS[tab - 1], c)}
   `);
   bindCodeBox(viewHome);
+  app.querySelectorAll("[data-country]").forEach((b) => b.addEventListener("click", () => { S.setSetting("country", b.dataset.country); viewHome(); }));
+  app.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => {
+    const n = +b.dataset.tab;
+    if (!levelUnlocked(n, c)) { toast(`🔒 Finish ${plural(unlockNeed(c, n), "skit")} in level ${n - 1} to open level ${n}.`); return; }
+    S.setSetting("tab", n);
+    viewHome();
+  }));
 }
 
-function levelHtml(L) {
-  const open = levelUnlocked(L.n);
-  const skits = skitsInLevel(L.n);
-  const prevDone = L.n > 1 ? skitsInLevel(L.n - 1).filter((s) => S.skitProgress(s.id).done).length : 0;
+/** One level tab: the five types of scene, each with its skits (in a fresh order each day). */
+function levelHtml(L, c) {
+  const skits = skitsFor(c, L.n);
+  const C = COUNTRIES[c];
+  if (!skits.length) return `<section class="level"><p class="note">${C.flag} ${esc(C.name)} skits for level ${L.n} are being written. Meanwhile, try another level or <button type="button" class="linkish" data-country="mx">🇲🇽 México</button>.</p></section>`;
+  const day = new Date().toISOString().slice(0, 10);
+  const done = skits.filter((s) => S.skitProgress(s.id).done).length;
   return `
-    <section class="level ${open ? "" : "locked"}" aria-labelledby="lv${L.n}">
+    <section class="level" aria-labelledby="lv${L.n}">
       <div class="level-head">
         <span class="level-n">${L.n}</span>
         <div>
           <h2 id="lv${L.n}">${esc(L.name)} <small>${esc(L.en)}</small></h2>
-          <p class="muted">${open ? esc(L.blurb) : `🔒 Finish ${plural(L.unlockAfter - prevDone, "more skit")} in level ${L.n - 1} to open this level.`}</p>
+          <p class="muted">${esc(L.blurb)} <b>${done}/${skits.length}</b> done.</p>
         </div>
       </div>
-      <div class="skit-grid">
-        ${skits.map((s) => {
-          const p = S.skitProgress(s.id);
-          const inner = `
-            <span class="flag" aria-hidden="true">${COUNTRIES[s.country].flag}</span>
-            <span class="skit-title">${esc(s.title)}</span>
-            <span class="skit-en">${esc(s.en)} · ${COUNTRIES[s.country].name}</span>
-            <span class="skit-meta">${p.rounds ? roundsHtml(p.rounds) : `<span class="tag">${s.phrases.length} frases</span>`}</span>`;
-          return open
-            ? `<a class="skit-card" href="#/skit/${s.id}">${inner}</a>`
-            : `<div class="skit-card" aria-disabled="true">${inner}</div>`;
-        }).join("")}
-      </div>
+      ${Object.entries(TYPES).map(([t, T]) => {
+        const list = dailyOrder(skits.filter((s) => s.type === t), day, `${c}${L.n}${t}`);
+        if (!list.length) return "";
+        return `<section class="type-group"><h3>${T.icon} ${esc(T.name)} <small>${esc(T.en)}</small></h3>
+          <div class="skit-grid">${list.map((s) => {
+            const p = S.skitProgress(s.id);
+            return `<a class="skit-card" href="#/skit/${s.id}">
+              <span class="flag" aria-hidden="true">${T.icon}</span>
+              <span class="skit-title">${esc(s.title)}</span>
+              <span class="skit-en">${esc(s.en)}</span>
+              <span class="skit-meta">${p.rounds ? roundsHtml(p.rounds) : `<span class="tag">${s.phrases.length} frases</span>`}</span></a>`;
+          }).join("")}</div></section>`;
+      }).join("")}
     </section>`;
 }
 
@@ -200,7 +245,7 @@ function echoFor(skit, round) {
 function viewSkit(id, chosen) {
   const skit = skitById(id);
   if (!skit) return (location.hash = "#/");
-  if (!levelUnlocked(skit.level)) {
+  if (!levelUnlocked(skit.level, skit.country)) {
     render(`<p class="note">🔒 <b>${esc(skit.title)}</b> is in level ${skit.level}. Finish more skits in level ${skit.level - 1} first. <a href="#/">Back</a></p>`);
     return;
   }
@@ -256,6 +301,7 @@ function bindToggles() {
 
 function startSkit(skit, round = 1) {
   S.startSkit(skit.id);
+  if (S.settings().lastType !== skit.type) S.setSetting("lastType", skit.type);
   S.askToKeepData();
   const mv = meVoice(skit);
   P = {
@@ -696,10 +742,10 @@ function peekInto(li, line) {
 
 function finishSkit() {
   const skit = P.skit, round = P.round;
-  const before = LEVELS.map((L) => levelUnlocked(L.n));
+  const before = LEVELS.map((L) => levelUnlocked(L.n, skit.country));
   const was = S.skitProgress(skit.id).rounds ?? 0;
   S.finishSkit(skit.id, round);
-  const opened = LEVELS.find((L, k) => !before[k] && levelUnlocked(L.n));
+  const opened = LEVELS.find((L, k) => !before[k] && levelUnlocked(L.n, skit.country));
   const learned = skit.phrases.filter((p) => P.learned.has(p.es));
   const nextR = round < 3 ? round + 1 : null;
   const next = nextSkit(skit.id);
@@ -1013,15 +1059,22 @@ function viewProgress() {
     ${backupPanelHtml()}
     <h2>Practice calendar <small>last 15 weeks</small></h2>
     ${calendarHtml(S.activity())}
-    <h2>Skits <small>${st.roundsDone} of ${SKITS.length * 3} rounds</small></h2>
-    <table class="skit-table">
-      <thead><tr><th scope="col">Skit</th><th scope="col">Rounds</th><th scope="col">Played</th></tr></thead>
-      <tbody>${SKITS.map((s) => {
-        const p = S.skitProgress(s.id);
-        return `<tr><td>${COUNTRIES[s.country].flag} ${levelUnlocked(s.level) ? `<a href="#/skit/${s.id}">${esc(s.title)}</a>` : `<span class="muted">${esc(s.title)} 🔒</span>`}</td>
-          <td>${roundsHtml(p.rounds ?? 0)}</td><td class="num">${p.plays ? `${p.plays}×` : "—"}</td></tr>`;
-      }).join("")}</tbody>
-    </table>
+    ${(() => {
+      const c = country(), mine = SKITS.filter((s) => s.country === c);
+      const rounds = mine.reduce((a, s) => a + (S.skitProgress(s.id).rounds ?? 0), 0);
+      return `<h2>${COUNTRIES[c].flag} ${esc(COUNTRIES[c].name)} skits <small>${rounds} of ${mine.length * 3} rounds</small></h2>
+      ${LEVELS.map((L) => {
+        const list = mine.filter((s) => s.level === L.n);
+        if (!list.length) return "";
+        return `<h3>${L.n}. ${esc(L.name)}</h3><table class="skit-table">
+          <thead><tr><th scope="col">Skit</th><th scope="col">Rounds</th><th scope="col">Played</th></tr></thead>
+          <tbody>${list.map((s) => {
+            const p = S.skitProgress(s.id);
+            return `<tr><td>${TYPES[s.type].icon} ${levelUnlocked(s.level, c) ? `<a href="#/skit/${s.id}">${esc(s.title)}</a>` : `<span class="muted">${esc(s.title)} 🔒</span>`}</td>
+              <td>${roundsHtml(p.rounds ?? 0)}</td><td class="num">${p.plays ? `${p.plays}×` : "—"}</td></tr>`;
+          }).join("")}</tbody></table>`;
+      }).join("")}`;
+    })()}
   `);
   bindBackup(viewProgress);
 }
