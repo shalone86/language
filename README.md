@@ -6,8 +6,8 @@
 
 Practice everyday **Mexican and Latin American Spanish** by acting out short skits with an AI partner. The AI plays the taquero, your compa, the mechanic; you play you. Say your lines out loud, and the app tells you word by word whether they came through.
 
-- **Pick your country's slang:** México, Colombia, Argentina, Perú, Chile, Puerto Rico y el Caribe. Each country gets **80 skits: 20 per level, 4 of each of 5 types** (🌮 Comida, 🎉 Amigos, 🚌 Calle, 🛍️ Compras, 🏠 Día a día). **México is complete (80 skits)**; the other countries are being written next, a country at a time.
-- **Four level tabs.** Inside each, the skits are grouped by type and shuffled daily. **Practicar** always picks something fresh: never-played skits first, then the ones with the fewest rounds, a different type from the last one, never the same skit twice in a row. Five finished skits open the next level.
+- **Living in Mexico, every day:** 115 Mexico skits in six areas of daily life: 🏠 Casa (home & chores), 💼 Trabajo (work), 🎒 Escuela (school), 🚦 Calle (street, transport & police), 🤝 Gente (meeting people, friends & family) and 🛒 Mandados (errands: food, shopping, doctor). Laundry, the garbage truck bell, clocking in late, calling in sick, the thesis advisor, crossing the avenue, a police checkpoint, the earthquake alarm, the neighborhood posada… Recurring characters (roommate Xime, Doña Rosa next door, coworker Pepe, classmate Toño) make it one life. A few skits from other countries are a tap away (“change”).
+- **Four level tabs.** Inside each, the skits are grouped by area of life and shuffled daily. **Practicar** always picks something fresh: never-played skits first, then the ones with the fewest rounds, a different type from the last one, never the same skit twice in a row. Five finished skits open the next level.
 - **Speaks to you** with natural Mexican, Colombian and Latin American voices (Deepgram Aura-2 on Cloudflare Workers AI).
 - **Checks what you said** with Whisper: each word turns green, orange or red. Tap a word to hear it slowly. You get plain-English tips for the classic English-speaker slips: rr, ñ, pure vowels, slipping into English.
 - **Slang in context**: phrases are underlined in the conversation (tap for meaning). A phrase is added to **Mis frases** once you've said it correctly, together with the line you said it in.
@@ -44,7 +44,7 @@ npx wrangler dev  # local dev (the AI binding calls your Cloudflare account)
 | Path | What |
 |---|---|
 | `public/js/data/skits.js` | Countries, the 5 types, levels, and the original 16 skits; imports the rest |
-| `public/js/data/skits/` | New skits per country and level (`mx1.js` … `mx4.js`), written with the compact builder in `build.js`; `npm test` checks every one |
+| `public/js/data/skits/` | New skits per level (`mx1.js` … `mx4.js`, and the daily-life set `mx-vida1.js` … `mx-vida4.js`), written with the compact builder in `build.js`; `npm test` checks every one |
 | `public/js/pick.js` | What Practicar picks next, and the daily shuffle |
 | `public/js/score.js` | Spanish normalization, word alignment, pass marks, pronunciation tips |
 | `public/js/progress.js` | Streaks, rounds, hiding half the words, review schedule (pure, tested) |
