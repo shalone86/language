@@ -2,6 +2,10 @@ import { MX1 } from "./skits/mx1.js";
 import { MX2 } from "./skits/mx2.js";
 import { MX3 } from "./skits/mx3.js";
 import { MX4 } from "./skits/mx4.js";
+import { MXV1 } from "./skits/mx-vida1.js";
+import { MXV2 } from "./skits/mx-vida2.js";
+import { MXV3 } from "./skits/mx-vida3.js";
+import { MXV4 } from "./skits/mx-vida4.js";
 
 // The skits. Plain data: add a skit by adding an object here (test/data.test.js checks it).
 //
@@ -32,13 +36,14 @@ export const COUNTRIES = {
   pr: { flag: "🇵🇷", name: "Puerto Rico y el Caribe" },
 };
 
-// The five kinds of everyday scene. Every level of every country has four of each.
+// Six areas of everyday life in Mexico. Every level has at least three of each.
 export const TYPES = {
-  comida: { icon: "🌮", name: "Comida", en: "Food & drink" },
-  amigos: { icon: "🎉", name: "Amigos", en: "Friends & going out" },
-  calle: { icon: "🚌", name: "Calle", en: "Getting around" },
-  compras: { icon: "🛍️", name: "Compras", en: "Shopping & money" },
-  diario: { icon: "🏠", name: "Día a día", en: "Work, school, home & health" },
+  casa: { icon: "🏠", name: "Casa", en: "Home & chores" },
+  trabajo: { icon: "💼", name: "Trabajo", en: "Work" },
+  escuela: { icon: "🎒", name: "Escuela", en: "School" },
+  calle: { icon: "🚦", name: "Calle", en: "Street, transport & police" },
+  gente: { icon: "🤝", name: "Gente", en: "Meeting people, friends & family" },
+  mandados: { icon: "🛒", name: "Mandados", en: "Errands: food, shopping, doctor" },
 };
 
 // Levels get harder through the skits themselves (longer lines, more slang, faster voices,
@@ -58,7 +63,7 @@ export const LEVELS = [
 const CLASSIC = [
   // ───────────────────────── Nivel 1 ─────────────────────────
   {
-    id: "taqueria", level: 1, country: "mx", type: "comida", title: "En la taquería", en: "At the taco stand",
+    id: "taqueria", level: 1, country: "mx", type: "mandados", title: "En la taquería", en: "At the taco stand",
     scene: "It’s late, you’re hungry, and Don Chuy’s taco stand is still open.",
     cast: { chuy: { name: "Don Chuy", voice: "sirio", gender: "m" } },
     phrases: [
@@ -86,7 +91,7 @@ const CLASSIC = [
     ],
   },
   {
-    id: "que-onda", level: 1, country: "mx", type: "amigos", title: "¿Qué onda, güey?", en: "Running into a friend",
+    id: "que-onda", level: 1, country: "mx", type: "gente", title: "¿Qué onda, güey?", en: "Running into a friend",
     scene: "You bump into your friend Memo on the street. He wants to hang out later.",
     cast: { memo: { name: "Memo", voice: "javier", gender: "m" } },
     phrases: [
@@ -117,7 +122,7 @@ const CLASSIC = [
     ],
   },
   {
-    id: "tiendita", level: 1, country: "mx", type: "compras", title: "En la tiendita", en: "At the corner store",
+    id: "tiendita", level: 1, country: "mx", type: "mandados", title: "En la tiendita", en: "At the corner store",
     scene: "You pop into the little corner store run by Doña Lupe for a cold drink.",
     cast: { lupe: { name: "Doña Lupe", voice: "estrella", gender: "f" } },
     phrases: [
@@ -167,7 +172,7 @@ const CLASSIC = [
 
   // ───────────────────────── Nivel 2 ─────────────────────────
   {
-    id: "fiesta", level: 2, country: "mx", type: "amigos", title: "La fiesta de Dani", en: "Dani’s party",
+    id: "fiesta", level: 2, country: "mx", type: "gente", title: "La fiesta de Dani", en: "Dani’s party",
     scene: "Your friend Dani invited you to a party. You arrive with drinks, and Dani introduces you to their cousin Sofi.",
     cast: { dani: { name: "Dani", voice: "estrella", gender: "f" }, sofi: { name: "Sofi", voice: "selena", gender: "f" } },
     phrases: [
@@ -198,7 +203,7 @@ const CLASSIC = [
     ],
   },
   {
-    id: "mercado", level: 2, country: "mx", type: "compras", title: "En el mercado", en: "At the market",
+    id: "mercado", level: 2, country: "mx", type: "mandados", title: "En el mercado", en: "At the market",
     scene: "You’re buying avocados at a market stall, and you’re going to haggle a little.",
     cast: { marchante: { name: "El marchante", voice: "javier", gender: "m" } },
     phrases: [
@@ -225,7 +230,7 @@ const CLASSIC = [
     ],
   },
   {
-    id: "chamba", level: 2, country: "mx", type: "diario", title: "Primer día de chamba", en: "First day at work",
+    id: "chamba", level: 2, country: "mx", type: "trabajo", title: "Primer día de chamba", en: "First day at work",
     scene: "It’s your first day at a new job. Lalo, a friendly coworker, shows you around.",
     cast: { lalo: { name: "Lalo", voice: "javier", gender: "m" } },
     phrases: [
@@ -254,7 +259,7 @@ const CLASSIC = [
     ],
   },
   {
-    id: "tinto", level: 2, country: "co", type: "comida", title: "Un tinto en Medellín", en: "A coffee in Medellín",
+    id: "tinto", level: 2, country: "co", type: "mandados", title: "Un tinto en Medellín", en: "A coffee in Medellín",
     scene: "You’re traveling in Medellín and stop at a little café. Valentina is at the counter.",
     cast: { vale: { name: "Valentina", voice: "celeste", gender: "f" } },
     phrases: [
@@ -286,7 +291,7 @@ const CLASSIC = [
 
   // ───────────────────────── Nivel 3 ─────────────────────────
   {
-    id: "cruda", level: 3, country: "mx", type: "diario", title: "La cruda del domingo", en: "Sunday hangover",
+    id: "cruda", level: 3, country: "mx", type: "casa", title: "La cruda del domingo", en: "Sunday hangover",
     scene: "The morning after a big night. Your roommate Beto knows exactly what you did.",
     cast: { beto: { name: "Beto", voice: "javier", gender: "m" } },
     phrases: [
@@ -312,7 +317,7 @@ const CLASSIC = [
     ],
   },
   {
-    id: "parche", level: 3, country: "co", type: "amigos", title: "Un parche con los parceros", en: "Plans with friends",
+    id: "parche", level: 3, country: "co", type: "gente", title: "Un parche con los parceros", en: "Plans with friends",
     scene: "Your Colombian friend Caro calls you about a get-together tonight.",
     cast: { caro: { name: "Caro", voice: "celeste", gender: "f" } },
     phrases: [
@@ -341,7 +346,7 @@ const CLASSIC = [
     ],
   },
   {
-    id: "asado", level: 3, country: "ar", type: "comida", title: "Asado en Buenos Aires", en: "A barbecue in Buenos Aires",
+    id: "asado", level: 3, country: "ar", type: "gente", title: "Asado en Buenos Aires", en: "A barbecue in Buenos Aires",
     scene: "Fede invited you to a Sunday asado. In Argentina people use vos instead of tú: vos tenés, vos sos, mirá.",
     cast: { fede: { name: "Fede", voice: "aquila", gender: "m" } },
     phrases: [
@@ -372,7 +377,7 @@ const CLASSIC = [
     ],
   },
   {
-    id: "ceviche", level: 3, country: "pe", type: "comida", title: "Ceviche en Lima", en: "Lunch in Lima",
+    id: "ceviche", level: 3, country: "pe", type: "gente", title: "Ceviche en Lima", en: "Lunch in Lima",
     scene: "Your friend Rosa in Lima wants to grab ceviche at lunchtime, when it’s freshest.",
     cast: { rosa: { name: "Rosa", voice: "selena", gender: "f" } },
     phrases: [
@@ -401,7 +406,7 @@ const CLASSIC = [
 
   // ───────────────────────── Nivel 4 ─────────────────────────
   {
-    id: "carrete", level: 4, country: "cl", type: "amigos", title: "Carrete en Santiago", en: "A party in Santiago",
+    id: "carrete", level: 4, country: "cl", type: "gente", title: "Carrete en Santiago", en: "A party in Santiago",
     scene: "Your Chilean friend Cami is texting you about Friday’s party. Chileans drop the s and change verbs: ¿cómo estái? = ¿cómo estás?",
     cast: { cami: { name: "Cami", voice: "selena", gender: "f" } },
     phrases: [
@@ -432,7 +437,7 @@ const CLASSIC = [
     ],
   },
   {
-    id: "janguear", level: 4, country: "pr", type: "amigos", title: "A janguear en San Juan", en: "Hanging out in San Juan",
+    id: "janguear", level: 4, country: "pr", type: "gente", title: "A janguear en San Juan", en: "Hanging out in San Juan",
     scene: "Your friend Yari in Puerto Rico wants to go out tonight. You’re a little short on cash.",
     cast: { yari: { name: "Yari", voice: "selena", gender: "f" } },
     phrases: [
@@ -461,7 +466,7 @@ const CLASSIC = [
     ],
   },
   {
-    id: "chisme", level: 4, country: "mx", type: "diario", title: "El chisme", en: "The gossip",
+    id: "chisme", level: 4, country: "mx", type: "trabajo", title: "El chisme", en: "The gossip",
     scene: "Your coworker Fer has juicy office gossip and can’t keep it in.",
     cast: { fer: { name: "Fer", voice: "estrella", gender: "f" } },
     phrases: [
@@ -490,7 +495,7 @@ const CLASSIC = [
     ],
   },
   {
-    id: "taller", level: 4, country: "mx", type: "calle", title: "En el taller", en: "At the mechanic’s",
+    id: "taller", level: 4, country: "mx", type: "mandados", title: "En el taller", en: "At the mechanic’s",
     scene: "Your car is making a weird noise. Don Beto the mechanic takes a look and gives you a price.",
     cast: { beto: { name: "Don Beto", voice: "sirio", gender: "m" } },
     phrases: [
@@ -519,7 +524,7 @@ const CLASSIC = [
   },
 ];
 
-export const SKITS = [...CLASSIC, ...MX1, ...MX2, ...MX3, ...MX4];
+export const SKITS = [...CLASSIC, ...MX1, ...MX2, ...MX3, ...MX4, ...MXV1, ...MXV2, ...MXV3, ...MXV4];
 
 export const skitById = (id) => SKITS.find((s) => s.id === id);
 /** A country's skits in one level. */

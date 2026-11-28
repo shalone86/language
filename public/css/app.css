@@ -383,3 +383,7 @@ a.skit-card:hover { transform: translateY(-3px) rotate(-1deg); border-color: var
 .tab[aria-disabled="true"] { opacity: 0.55; }
 .type-group h3 { margin: 18px 0 8px; font: 600 1.05rem var(--font-display); }
 .type-group h3 small { font: 400 0.8rem var(--font-body); color: var(--muted); }
+.pick-country details { margin-top: 18px; }
+.pick-country summary { cursor: pointer; font-weight: 700; padding: 8px 12px; border-radius: 14px; background: var(--surface); border: 2px solid var(--border); list-style: none; }
+.pick-country summary::-webkit-details-marker { display: none; }
+.pick-country details[open] summary { margin-bottom: 8px; }

@@ -5,7 +5,7 @@ const L = (meta) => ({ level: 2, country: "mx", ...meta });
 
 export const MX2 = [
   // 🌮 Comida
-  skit(L({ id: "mx-pozole", type: "comida", title: "Pozole con la tía", en: "Pozole at your aunt’s", scene: "Sunday lunch at Tía Lupita’s house. Your cousin Memo is already on his second bowl." }),
+  skit(L({ id: "mx-pozole", type: "gente", title: "Pozole con la tía", en: "Pozole at your aunt’s", scene: "Sunday lunch at Tía Lupita’s house. Your cousin Memo is already on his second bowl." }),
     { tia: ["Tía Lupita", "estrella", "f"], memo: ["Memo", "javier", "m"] },
     [["Siéntate, estás en tu casa.", "sit down, make yourself at home", { find: ["estás en tu casa"] }], ["rojo o verde", "red or green (pozole comes both ways)"],
       ["Ponle de todo.", "put everything on it", { find: ["ponle de todo"] }], ["Ya llené.", "I’m full", { find: ["ya llené"] }], ["No le hagas el feo.", "don’t turn your nose up at it (it’s rude to refuse)", { find: ["no le hagas el feo"] }],
@@ -21,7 +21,7 @@ export const MX2 = [
       ["memo", "No le hagas el feo a la tía, ¿eh?", "Don’t turn your nose up at auntie’s food!"],
       ["me", "Bueno, pero poquito.", "OK, but just a little."]]),
 
-  skit(L({ id: "mx-la-cuenta", type: "comida", title: "¿Quién paga?", en: "Who’s paying?", scene: "Dinner with your friend Sofi is over. Time for the bill." }),
+  skit(L({ id: "mx-la-cuenta", type: "mandados", title: "¿Quién paga?", en: "Who’s paying?", scene: "Dinner with your friend Sofi is over. Time for the bill." }),
     { sofi: ["Sofi", "selena", "f"], mesero: ["El mesero", "sirio", "m"] },
     [["¿Nos trae la cuenta?", "could you bring us the bill?"], ["Yo invito.", "it’s on me", { find: ["yo invito"] }],
       ["a la mitad", "split in half"], ["la propina", "the tip (10–15% is normal in Mexico)", { find: ["propina"] }], ["codo", "stingy (literally ‘elbow’)"]],
@@ -34,7 +34,7 @@ export const MX2 = [
       ["sofi", "El quince por ciento. No seas codo.", "Fifteen percent. Don’t be stingy."],
       ["me", "Jamás. El servicio estuvo excelente.", "Never. The service was excellent."]]),
 
-  skit(L({ id: "mx-pan-dulce", type: "comida", title: "Café de olla y pan dulce", en: "Pot coffee and sweet bread", scene: "A rainy afternoon at a cozy café. Your friend Dani orders for the two of you." }),
+  skit(L({ id: "mx-pan-dulce", type: "gente", title: "Café de olla y pan dulce", en: "Pot coffee and sweet bread", scene: "A rainy afternoon at a cozy café. Your friend Dani orders for the two of you." }),
     { dani: ["Dani", "estrella", "f"] },
     [["café de olla", "coffee brewed in a clay pot with cinnamon and piloncillo sugar"], ["una concha", "a sweet bread with a shell-shaped sugar top"],
       ["un antojo", "a craving", { find: ["antojo"] }], ["se me antoja", "I feel like having (it)", { find: ["se me antoja", "se me antojó"] }],
@@ -48,7 +48,7 @@ export const MX2 = [
       ["dani", "¿Y si nos quedamos hasta que pare la lluvia?", "What if we stay until the rain stops?"],
       ["me", "Me late. No hay prisa.", "Sounds good. No rush."]]),
 
-  skit(L({ id: "mx-carne-asada", type: "comida", title: "Carne asada en Monterrey", en: "A cookout in Monterrey", scene: "Northern Mexico loves a weekend carne asada. Your friend Rogelio is at the grill." }),
+  skit(L({ id: "mx-carne-asada", type: "gente", title: "Carne asada en Monterrey", en: "A cookout in Monterrey", scene: "Northern Mexico loves a weekend carne asada. Your friend Rogelio is at the grill." }),
     { roy: ["Rogelio", "sirio", "m"] },
     [["¿Qué rollo?", "what’s up? (common in the north)"], ["la carne asada", "the cookout (and the grilled beef)"],
       ["¿Te echo…?", "shall I throw you…? / can I get you…?", { find: ["te echo"] }], ["a la carbón", "over charcoal", { find: ["al carbón"] }],
@@ -63,7 +63,7 @@ export const MX2 = [
       ["me", "Está bien buena. ¡Eres un maestro!", "It’s really good. You’re a master!"]]),
 
   // 🎉 Amigos
-  skit(L({ id: "mx-echar-perros", type: "amigos", title: "Echándole los perros", en: "Flirting", scene: "At a friend’s party, your friend Ana nudges you toward someone you’ve been watching all night." }),
+  skit(L({ id: "mx-echar-perros", type: "gente", title: "Echándole los perros", en: "Flirting", scene: "At a friend’s party, your friend Ana nudges you toward someone you’ve been watching all night." }),
     { ana: ["Ana", "estrella", "f"] },
     [["echarle los perros", "to flirt with someone (literally ‘to set the dogs on them’)", { find: ["échale los perros"] }],
       ["me da pena", "I’m shy / embarrassed"], ["¡Ánimo!", "go for it!"], ["Le pedí su número.", "I asked for their number.", { find: ["le pedí su número"] }],
@@ -77,7 +77,7 @@ export const MX2 = [
       ["ana", "¡Eso! ¿Ya le mandaste whats?", "Yes! Did you WhatsApp them yet?"],
       ["me", "Todavía no. Le escribo mañana.", "Not yet. I’ll write tomorrow."]]),
 
-  skit(L({ id: "mx-la-final", type: "amigos", title: "La final", en: "The final", scene: "It’s the soccer final. You’re watching at a bar with your friend Chava." }),
+  skit(L({ id: "mx-la-final", type: "gente", title: "La final", en: "The final", scene: "It’s the soccer final. You’re watching at a bar with your friend Chava." }),
     { chava: ["Chava", "javier", "m"] },
     [["¿A quién le vas?", "who are you rooting for?", { find: ["le vas", "le voy"] }], ["¡Golazo!", "what a goal!"], ["el árbitro", "the referee"], ["¡Ni de chiste!", "no way! not a chance!"], ["está cañón", "it’s tough / intense"]],
     [["chava", "¿Y tú a quién le vas?", "So who are you rooting for?"],
@@ -89,7 +89,7 @@ export const MX2 = [
       ["chava", "Jaja, el árbitro está con nosotros.", "Ha, the ref is on our side."],
       ["me", "Ya veremos en el segundo tiempo.", "We’ll see in the second half."]]),
 
-  skit(L({ id: "mx-puente", type: "amigos", title: "Plan para el puente", en: "Long weekend plans", scene: "Monday is a holiday. Your friend Fer wants to get out of the city." }),
+  skit(L({ id: "mx-puente", type: "gente", title: "Plan para el puente", en: "Long weekend plans", scene: "Monday is a holiday. Your friend Fer wants to get out of the city." }),
     { fer: ["Fer", "selena", "f"] },
     [["el puente", "a long weekend (literally ‘the bridge’)", { find: ["puente"] }], ["¿Nos lanzamos…?", "shall we head off to…?", { find: ["nos lanzamos"] }],
       ["de mochilazo", "backpacking, on a budget"], ["me late", "I like it / sounds good"], ["sale y vale", "deal, it’s a plan"],
@@ -159,7 +159,7 @@ export const MX2 = [
       ["me", "Perfecto. ¿Puedo pagar con tarjeta?", "Perfect. Can I pay by card?"]]),
 
   // 🛍️ Compras
-  skit(L({ id: "mx-cel", type: "compras", title: "El cel nuevo", en: "A new phone", scene: "Your phone died for good. You walk into a phone store." }),
+  skit(L({ id: "mx-cel", type: "mandados", title: "El cel nuevo", en: "A new phone", scene: "Your phone died for good. You walk into a phone store." }),
     { vendedor: ["El vendedor", "javier", "m"] },
     [["el cel", "the cell phone", { find: ["cel"] }], ["se me acaba la pila", "my battery dies", { find: ["acaba la pila"] }],
       ["está carísimo", "it’s super expensive"], ["a meses sin intereses", "in monthly payments with no interest — how Mexicans buy big things", { find: ["meses sin intereses"] }],
@@ -173,7 +173,7 @@ export const MX2 = [
       ["vendedor", "Se lo dejo a doce meses sin intereses.", "You can pay it over twelve months, interest-free."],
       ["me", "Ah, así sí. ¿Me lo aparta hasta mañana?", "Ah, that works. Can you hold it until tomorrow?"]]),
 
-  skit(L({ id: "mx-fruta", type: "compras", title: "La fruta del mercado", en: "Fruit at the market", scene: "The fruit stand at the market is piled high with mangos." }),
+  skit(L({ id: "mx-fruta", type: "mandados", title: "La fruta del mercado", en: "Fruit at the market", scene: "The fruit stand at the market is piled high with mangos." }),
     { marchante: ["El marchante", "sirio", "m"] },
     [["¿Me da a probar?", "can I try some?"], ["mango manila", "the small, sweet yellow mango"],
       ["de pilón", "as a free extra"], ["marchante / marchanta", "what vendors and regular customers call each other", { find: ["marchante", "marchanta"] }],
@@ -187,7 +187,7 @@ export const MX2 = [
       ["marchante", "Y le pongo una papaya de pilón.", "And I’ll throw in a papaya for free."],
       ["me", "¡Gracias, marchante! Usted sí sabe.", "Thanks! You really know your stuff."]]),
 
-  skit(L({ id: "mx-depa", type: "compras", title: "Rentando un depa", en: "Renting an apartment", scene: "You’re looking at an apartment. The landlady, Doña Carmen, shows you around." }),
+  skit(L({ id: "mx-depa", type: "casa", title: "Rentando un depa", en: "Renting an apartment", scene: "You’re looking at an apartment. The landlady, Doña Carmen, shows you around." }),
     { casera: ["Doña Carmen", "estrella", "f"] },
     [["el depa", "the apartment (short for departamento)"], ["la renta", "the rent"], ["el depósito", "the deposit", { find: ["depósito"] }],
       ["¿Incluye…?", "does it include…?", { find: ["incluye"] }], ["¿Se aceptan mascotas?", "are pets allowed?"], ["la luz", "electricity (and the electric bill)"]],
@@ -201,7 +201,7 @@ export const MX2 = [
       ["me", "¡Perfecto! ¿Cuándo puedo firmar?", "Perfect! When can I sign?"]]),
 
   // 🏠 Día a día
-  skit(L({ id: "mx-godin", type: "diario", title: "La junta godín", en: "The office meeting", scene: "Monday morning at the office. Your coworker Pepe is already complaining." }),
+  skit(L({ id: "mx-godin", type: "trabajo", title: "La junta godín", en: "The office meeting", scene: "Monday morning at the office. Your coworker Pepe is already complaining." }),
     { pepe: ["Pepe", "javier", "m"] },
     [["godín", "an office worker (from ‘Godínez’, a common surname)"], ["la junta", "the meeting", { find: ["junta"] }], ["la quincena", "payday (every 15 days in Mexico)"],
       ["hacer home office", "to work from home", { find: ["home office"] }], ["anda de malas", "is in a bad mood"], ["¡Qué flojera!", "what a drag!"]],
@@ -214,7 +214,7 @@ export const MX2 = [
       ["pepe", "Sí, en pijama todo el día.", "Yes, in pajamas all day."],
       ["me", "Qué envidia. Yo tengo que venir.", "So jealous. I have to come in."]]),
 
-  skit(L({ id: "mx-doctor", type: "diario", title: "Con el doctor", en: "At the doctor’s", scene: "You haven’t felt well for days. The doctor calls you in." }),
+  skit(L({ id: "mx-doctor", type: "mandados", title: "Con el doctor", en: "At the doctor’s", scene: "You haven’t felt well for days. The doctor calls you in." }),
     { doctora: ["La doctora", "selena", "f"] },
     [["me siento mal", "I feel sick", { find: ["me siento mal"] }], ["¿Desde cuándo?", "since when?"],
       ["¿Le duele aquí?", "does it hurt here?", { find: ["le duele"] }], ["la receta", "the prescription", { find: ["receta"] }], ["en ayunas", "on an empty stomach"]],
@@ -227,7 +227,7 @@ export const MX2 = [
       ["doctora", "Le dejo esta receta. Una pastilla en ayunas.", "Here’s a prescription. One pill on an empty stomach."],
       ["me", "Gracias, doctora. ¿Y puedo comer tacos?", "Thank you, doctor. And can I eat tacos?"]]),
 
-  skit(L({ id: "mx-vecina", type: "diario", title: "La vecina chismosa", en: "The nosy neighbor", scene: "Your neighbor Doña Rosa catches you by the front gate. She always knows everything." }),
+  skit(L({ id: "mx-vecina", type: "casa", title: "La vecina chismosa", en: "The nosy neighbor", scene: "Your neighbor Doña Rosa catches you by the front gate. She always knows everything." }),
     { rosa: ["Doña Rosa", "estrella", "f"] },
     [["¿Ya supiste?", "did you hear?"], ["metiche", "nosy, a busybody"], ["con razón", "no wonder"], ["nada más me fijo", "I just notice things"],
       ["¡No me diga!", "you don’t say!"]],

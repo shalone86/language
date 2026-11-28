@@ -24,16 +24,16 @@ test("every level can be unlocked in every country", () => {
     for (const L of LEVELS.slice(1)) assert.ok(skitsFor(c, L.n - 1).length >= unlockNeed(c, L.n), `${c} level ${L.n}`);
 });
 
-test("every skit has one of the five types", () => {
+test("every skit has one of the six areas of daily life", () => {
   for (const s of SKITS) assert.ok(TYPES[s.type], `${s.id}: type ${s.type}`);
-  assert.equal(Object.keys(TYPES).length, 5);
+  assert.equal(Object.keys(TYPES).length, 6);
 });
 
-test("México is complete: 20 skits per level, 4 of each type", () => {
+test("México is complete: at least 20 skits per level, and 3+ in each area of daily life", () => {
   for (const L of LEVELS) {
     const list = skitsFor("mx", L.n);
-    assert.equal(list.length, 20, `level ${L.n} has ${list.length}`);
-    for (const t of Object.keys(TYPES)) assert.equal(list.filter((s) => s.type === t).length, 4, `level ${L.n} ${t}`);
+    assert.ok(list.length >= 20, `level ${L.n} has ${list.length}`);
+    for (const t of Object.keys(TYPES)) assert.ok(list.filter((s) => s.type === t).length >= 3, `level ${L.n} ${t}`);
   }
 });
 

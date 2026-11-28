@@ -146,7 +146,7 @@ function viewHome() {
       <img class="hero-logo" src="icon.svg" alt="" width="112" height="112">
       <p class="eyebrow">Skit Spanish · by Polar World</p>
       <h1>Habla sin miedo.</h1>
-      <p class="lede">Real everyday scenes. The AI plays the other person, you play you. Say your lines out loud and the app tells you if they came through.</p>
+      <p class="lede">Live a day in Mexico: chores at home, work, school, the street, meeting people. The AI plays everyone else, you play you. Say your lines out loud and the app tells you if they came through.</p>
       <a class="btn primary big" href="#/skit/${next.id}">▶ ${np.rounds ? `Ronda ${nextRound(np.rounds)}` : "Practicar"}: ${esc(next.title)} ${COUNTRIES[next.country].flag}</a>
       ${st.due ? `<p><a class="btn" href="#/repaso">🔁 Repaso: ${plural(st.due, "phrase")} to review</a></p>` : ""}
       <p class="stats">
@@ -159,15 +159,17 @@ function viewHome() {
     ${savingNotice()}
     ${!S.hasProgress() && !S.cloud().code ? `<details class="note restore-home"><summary>Practiced before and lost your progress? Enter your save code</summary>${codeBoxHtml()}</details>` : ""}
     ${micSupported() ? "" : `<p class="note warn">This browser can’t record audio. You can still listen to every skit; try Chrome, Edge or Safari to speak.</p>`}
-    <section class="pick-country" aria-labelledby="pc">
-      <h2 id="pc">¿De dónde es tu slang? <small>pick a country</small></h2>
-      <div class="countries" role="radiogroup" aria-label="Country">
-        ${Object.entries(COUNTRIES).map(([k, v]) => {
-          const n = SKITS.filter((x) => x.country === k).length;
-          return `<button type="button" class="country ${k === c ? "on" : ""}" role="radio" aria-checked="${k === c}" data-country="${k}">
-            <span class="flag" aria-hidden="true">${v.flag}</span><b>${esc(v.name)}</b><small>${n >= 80 ? `${n} skits` : `${plural(n, "skit")} · more coming`}</small></button>`;
-        }).join("")}
-      </div>
+    <section class="pick-country">
+      <details ${c !== "mx" ? "open" : ""}>
+        <summary>${COUNTRIES[c].flag} Practicing <b>${esc(COUNTRIES[c].name)}</b> <span class="muted small">· change</span></summary>
+        <div class="countries" role="radiogroup" aria-label="Country">
+          ${Object.entries(COUNTRIES).map(([k, v]) => {
+            const n = SKITS.filter((x) => x.country === k).length;
+            return `<button type="button" class="country ${k === c ? "on" : ""}" role="radio" aria-checked="${k === c}" data-country="${k}">
+              <span class="flag" aria-hidden="true">${v.flag}</span><b>${esc(v.name)}</b><small>${k === "mx" ? `${n} skits · daily life` : plural(n, "skit")}</small></button>`;
+          }).join("")}
+        </div>
+      </details>
     </section>
     <div class="tabs" role="tablist" aria-label="Levels">
       ${LEVELS.map((L) => {

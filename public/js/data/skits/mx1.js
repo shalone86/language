@@ -5,7 +5,7 @@ const L = (meta) => ({ level: 1, country: "mx", ...meta });
 
 export const MX1 = [
   // 🌮 Comida
-  skit(L({ id: "mx-elotes", type: "comida", title: "El elotero", en: "The corn cart", scene: "A cart on the corner is selling corn. The smell of lime and chile is impossible to ignore." }),
+  skit(L({ id: "mx-elotes", type: "mandados", title: "El elotero", en: "The corn cart", scene: "A cart on the corner is selling corn. The smell of lime and chile is impossible to ignore." }),
     { pepe: ["Don Pepe", "sirio", "m"] },
     [["un esquite", "corn kernels in a cup with mayo, cheese, lime and chile", { find: ["esquite", "esquites"] }],
       ["con todo", "with everything"], ["¿Le pongo chile?", "Shall I put chile on it?"], ["poquito", "a little bit"],
@@ -19,7 +19,7 @@ export const MX1 = [
       ["pepe", "Son treinta pesos.", "Thirty pesos."],
       ["me", "Sale, gracias.", "OK, thanks."]]),
 
-  skit(L({ id: "mx-aguas-frescas", type: "comida", title: "Aguas frescas", en: "Fresh fruit drinks", scene: "Lunch at a little family restaurant (a fonda). Doña Mary runs the place." }),
+  skit(L({ id: "mx-aguas-frescas", type: "mandados", title: "Aguas frescas", en: "Fresh fruit drinks", scene: "Lunch at a little family restaurant (a fonda). Doña Mary runs the place." }),
     { mary: ["Doña Mary", "estrella", "f"] },
     [["de jamaica / de horchata", "hibiscus / rice-cinnamon drink — the classic aguas frescas", { find: ["de jamaica", "de horchata"] }],
       ["un calorón", "a heat wave, super hot"], ["la comida corrida", "the set lunch: soup, rice, a main and a drink", { find: ["comida corrida"] }],
@@ -33,7 +33,7 @@ export const MX1 = [
       ["mary", "Sopa, arroz y pollo en mole.", "Soup, rice and chicken in mole."],
       ["me", "¡Qué rico! Eso quiero.", "Yum! I’ll have that."]]),
 
-  skit(L({ id: "mx-tamales", type: "comida", title: "Tamales en la mañana", en: "Morning tamales", scene: "7 a.m. in Mexico City. A man with a big steaming pot is selling tamales from his bike." }),
+  skit(L({ id: "mx-tamales", type: "mandados", title: "Tamales en la mañana", en: "Morning tamales", scene: "7 a.m. in Mexico City. A man with a big steaming pot is selling tamales from his bike." }),
     { rafa: ["Don Rafa", "sirio", "m"] },
     [["¿De qué le doy?", "what kind should I give you?"], ["de rajas", "with strips of poblano pepper"],
       ["una guajolota", "a tamal inside a bread roll — a classic Mexico City breakfast"],
@@ -49,7 +49,7 @@ export const MX1 = [
       ["me", "¡Igualmente, don Rafa!", "You too, Don Rafa!"]]),
 
   // 🎉 Amigos
-  skit(L({ id: "mx-quiubo", type: "amigos", title: "¿Te jalas?", en: "Are you in?", scene: "A lazy Saturday. Your friend Beto calls you." }),
+  skit(L({ id: "mx-quiubo", type: "gente", title: "¿Te jalas?", en: "Are you in?", scene: "A lazy Saturday. Your friend Beto calls you." }),
     { beto: ["Beto", "javier", "m"] },
     [["¡Quiubo!", "hey! what’s up?"], ["echando la hueva", "lazing around (informal)", { spicy: true }],
       ["¿Te jalas?", "are you in? (jalar = to pull)", { find: ["te jalas", "me jalo"] }], ["el fut", "soccer (short for fútbol)", { find: ["fut"] }],
@@ -62,7 +62,7 @@ export const MX1 = [
       ["me", "Sale, ahí nos vemos.", "OK, see you there."],
       ["beto", "¡Órale! No llegues tarde.", "Great! Don’t be late."]]),
 
-  skit(L({ id: "mx-antro", type: "amigos", title: "Al antro", en: "Going out to the club", scene: "Your friend Vane wants to go dancing on Friday." }),
+  skit(L({ id: "mx-antro", type: "gente", title: "Al antro", en: "Going out to the club", scene: "Your friend Vane wants to go dancing on Friday." }),
     { vane: ["Vane", "estrella", "f"] },
     [["el antro", "the nightclub", { find: ["antro"] }], ["¡Va!", "OK! deal!"], ["bien chido", "really cool"],
       ["el cover", "the cover charge (from English)", { find: ["cover"] }], ["una chela", "a beer"], ["paso por ti", "I’ll pick you up"]],
@@ -75,7 +75,7 @@ export const MX1 = [
       ["vane", "Paso por ti a las diez.", "I’ll pick you up at ten."],
       ["me", "Perfecto, ahí te veo.", "Perfect, see you then."]]),
 
-  skit(L({ id: "mx-cumple", type: "amigos", title: "El cumple de Lalo", en: "Lalo’s birthday", scene: "It’s your friend Lalo’s birthday. Pau has a plan." }),
+  skit(L({ id: "mx-cumple", type: "gente", title: "El cumple de Lalo", en: "Lalo’s birthday", scene: "It’s your friend Lalo’s birthday. Pau has a plan." }),
     { pau: ["Pau", "estrella", "f"] },
     [["el cumple", "the birthday (short for cumpleaños)"], ["las mañanitas", "the traditional Mexican birthday song"],
       ["de tres leches", "three-milk cake"], ["la mordida", "the bite: the birthday person bites the cake and gets their face pushed in (also slang for a bribe!)"],
@@ -90,7 +90,7 @@ export const MX1 = [
       ["me", "¡Feliz cumple, Lalo!", "Happy birthday, Lalo!"]]),
 
   // 🛍️ Compras
-  skit(L({ id: "mx-tianguis", type: "compras", title: "En el tianguis", en: "At the street market", scene: "It’s Tuesday, so the street market (tianguis) is set up on your block." }),
+  skit(L({ id: "mx-tianguis", type: "mandados", title: "En el tianguis", en: "At the street market", scene: "It’s Tuesday, so the street market (tianguis) is set up on your block." }),
     { marchanta: ["La marchanta", "estrella", "f"] },
     [["¡Pásele!", "come on in!"], ["todo a cien", "everything for a hundred"],
       ["¿Me la deja en…?", "will you let me have it for…?", { find: ["me la deja en"] }], ["¿Se la envuelvo?", "shall I wrap it for you?"],
@@ -103,7 +103,7 @@ export const MX1 = [
       ["me", "No, así está bien. Gracias.", "No, it’s fine like this. Thanks."],
       ["marchanta", "Gracias a usted. ¡Vuelva pronto!", "Thank you. Come back soon!"]]),
 
-  skit(L({ id: "mx-oxxo", type: "compras", title: "En el Oxxo", en: "At the convenience store", scene: "You grab snacks at the Oxxo, Mexico’s corner convenience store." }),
+  skit(L({ id: "mx-oxxo", type: "mandados", title: "En el Oxxo", en: "At the convenience store", scene: "You grab snacks at the Oxxo, Mexico’s corner convenience store." }),
     { cajero: ["El cajero", "javier", "m"] },
     [["una recarga", "a phone credit top-up"], ["porfa", "please"], ["ya quedó", "it’s done"],
       ["traigo la mía", "I’ve got my own"], ["¿Gusta redondear?", "want to round up? (the change goes to charity — every Oxxo asks)"], ["¡Va!", "sure! deal!", { find: ["va"] }]],
@@ -115,7 +115,7 @@ export const MX1 = [
       ["me", [["Sí, va.", "Sure."], ["Ahora no, gracias.", "Not this time, thanks."]]],
       ["cajero", "Sale. ¡Que tenga buen día!", "OK. Have a good day!"]]),
 
-  skit(L({ id: "mx-tenis", type: "compras", title: "Tenis nuevos", en: "New sneakers", scene: "You’re in a shoe store at the mall. A salesperson comes over." }),
+  skit(L({ id: "mx-tenis", type: "mandados", title: "Tenis nuevos", en: "New sneakers", scene: "You’re in a shoe store at the mall. A salesperson comes over." }),
     { vendedora: ["La vendedora", "estrella", "f"] },
     [["los tenis", "sneakers (in Mexico they’re ‘tenis’)", { find: ["tenis"] }], ["¿Qué número calza?", "what shoe size do you wear?", { find: ["número calza"] }],
       ["¿Cómo le quedan?", "how do they fit?", { find: ["le quedan", "me quedan"] }], ["padrísimos", "awesome", { find: ["padrísimos"] }],
@@ -169,7 +169,7 @@ export const MX1 = [
       ["me", "Aquí tiene. Quédese con el cambio.", "Here you go. Keep the change."]]),
 
   // 🏠 Día a día
-  skit(L({ id: "mx-mande", type: "diario", title: "¿Mande, abuelita?", en: "Yes, Grandma?", scene: "Your grandmother calls you from the kitchen." }),
+  skit(L({ id: "mx-mande", type: "casa", title: "¿Mande, abuelita?", en: "Yes, Grandma?", scene: "Your grandmother calls you from the kitchen." }),
     { abuela: ["La abuelita", "estrella", "f"] },
     [["tantito", "a little bit / for a sec"], ["¿Mande?", "polite ‘yes?’ or ‘pardon?’ — very Mexican"], ["el mandado", "the grocery shopping", { find: ["mandado"] }],
       ["ahorita", "right now… or in a bit"], ["ya voy", "coming!"], ["¡Qué rico!", "yum!"]],
@@ -182,7 +182,7 @@ export const MX1 = [
       ["abuela", "Gracias. Te hice unas quesadillas.", "Thanks. I made you some quesadillas."],
       ["me", "¡Qué rico! Gracias, abuelita.", "Yum! Thanks, Grandma."]]),
 
-  skit(L({ id: "mx-farmacia", type: "diario", title: "En la farmacia", en: "At the pharmacy", scene: "You woke up sneezing. You walk into the corner pharmacy." }),
+  skit(L({ id: "mx-farmacia", type: "mandados", title: "En la farmacia", en: "At the pharmacy", scene: "You woke up sneezing. You walk into the corner pharmacy." }),
     { farmaceutica: ["La farmacéutica", "estrella", "f"] },
     [["¿Qué se le ofrece?", "how can I help you?"], ["la gripa", "a cold or flu (Mexicans say gripa)", { find: ["gripa"] }],
       ["¿Cada cuánto?", "how often?", { find: ["cada cuánto"] }], ["¡Que se mejore!", "get well soon!"]],
@@ -195,7 +195,7 @@ export const MX1 = [
       ["farmaceutica", "Ochenta pesos. ¡Que se mejore!", "Eighty pesos. Get well soon!"],
       ["me", "¡Gracias! Hasta luego.", "Thanks! Bye."]]),
 
-  skit(L({ id: "mx-roomie", type: "diario", title: "La roomie", en: "The roommate", scene: "Your roommate Xime is standing by a sink full of dishes." }),
+  skit(L({ id: "mx-roomie", type: "casa", title: "La roomie", en: "The roommate", scene: "Your roommate Xime is standing by a sink full of dishes." }),
     { xime: ["Xime", "estrella", "f"] },
     [["te toca", "it’s your turn", { find: ["te toca", "te tocaba"] }], ["los trastes", "the dishes"], ["¿Neta?", "really?"], ["nel", "nope"],
       ["ni modo", "oh well"], ["el garrafón", "the big 20-liter water jug"], ["le hablo", "I’ll call (him/her)", { find: ["le hablo"] }]],
@@ -207,7 +207,7 @@ export const MX1 = [
       ["me", "Sí, ahorita le hablo al del agua.", "Yes, I’ll call the water guy now."],
       ["xime", "¡Eres lo máximo!", "You’re the best!"]]),
 
-  skit(L({ id: "mx-prepa", type: "diario", title: "En la prepa", en: "At high school", scene: "Before class, your classmate Toño asks about the homework." }),
+  skit(L({ id: "mx-prepa", type: "escuela", title: "En la prepa", en: "At high school", scene: "Before class, your classmate Toño asks about the homework." }),
     { tono: ["Toño", "javier", "m"] },
     [["mate", "math (short for matemáticas)"], ["el profe", "the teacher"], ["enojón", "grumpy, quick to get mad"],
       ["¿Me pasas…?", "can you pass me…?", { find: ["me pasas"] }], ["el receso", "recess, the break"], ["buena onda", "nice, cool (a person)"]],
