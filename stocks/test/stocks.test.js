@@ -1,6 +1,6 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { SKITS, LEVELS, allTerms } from "../public/js/data/skits.js";
+import { SKITS, LEVELS, TYPES, unlockNeed, allTerms } from "../public/js/data/skits.js";
 import { norm, matchFill, parseNumber, checkNumber, keywordCheck, buildQuiz } from "../public/js/grade.js";
 import { tokens, scoreLine, isPass, maskLine, turnMode, acceptsOwnWords, echoes } from "../public/js/speech.js";
 import { renderChart, hitTarget, goldenCross, rsi, sma, makeSeries } from "../public/js/chart.js";
@@ -30,8 +30,14 @@ test("the course modules all have skits, in order", () => {
   assert.deepEqual(mods, [...mods].sort((a, b) => a - b), "modules out of order");
 });
 
-test("every level has enough skits to open the next", () => {
-  for (const L of LEVELS.slice(1)) assert.ok(SKITS.filter((s) => s.level === L.n - 1).length >= L.unlockAfter);
+test("every level can be opened, and every level has 3+ skits on each track", () => {
+  assert.ok(SKITS.length >= 80, `only ${SKITS.length} skits`);
+  for (const L of LEVELS) {
+    const list = SKITS.filter((s) => s.level === L.n);
+    if (L.n > 1) assert.ok(SKITS.filter((s) => s.level === L.n - 1).length >= unlockNeed(L.n), `level ${L.n}`);
+    for (const t of Object.keys(TYPES)) assert.ok(list.filter((s) => s.type === t).length >= 3, `level ${L.n} ${t}`);
+  }
+  for (const s of SKITS) assert.ok(TYPES[s.type], `${s.id}: track ${s.type}`);
 });
 
 test("every turn can be played in all three rounds", () => {

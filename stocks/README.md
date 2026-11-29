@@ -2,7 +2,8 @@
 
 Learn investing and the stock market through short interactive skits, like Skit Spanish, but for markets. A coach and a classmate talk you through real situations, and you answer.
 
-- **15 skits in 5 levels.** Levels 1–3 follow the Trapper University course modules in order (paying yourself first, brokerage setup, compound interest, how the market works, sectors and market cap, watchlists and ETFs, financial statements, value vs. value traps, trading styles, LEAPS and inverse ETFs). Levels 4–5 add the standard basics: order types, candlesticks and trends, support and resistance, chart patterns, moving averages, RSI, MACD, bonds and yields, dividends, and risk management.
+- **92 skits on everything about stocks and how to make money in them**, with the rules of **Warren Buffett**, **William J. O’Neil** and **Wallstreet Trapper**. Five levels (Rookie → Getting in the game → Building a portfolio → Reading the market → Playing like a pro), each with **3+ skits on six tracks**: 🧠 Mindset & money (the trappin’ mindset), 🏦 Market basics, 🏛️ Buffett value (moats, margin of safety, Mr. Market, circle of competence), 🚀 O’Neil growth (CAN SLIM, bases, pivots, the 7–8% loss rule, follow-through and distribution days), 📈 Charts & signals, 🛡️ Risk & strategy (position size, taxes, options, covered calls, hedging). The first skits follow the Trapper University modules.
+- **Level tabs** group skits by track, shuffled daily; **Start** picks something fresh (never-played first, a different track from last time, no repeats). Five finished skits open the next level.
 - **Spoken skits, like Skit Spanish.** The scene plays out, and on your turn you say your line out loud (Whisper writes down what you said and it's matched word by word, or tap ⌨️ to type). After each line you get the "why" behind it.
 - **Three rounds per skit, less help each time:** 1 · *Say it* (your line is on screen; in levels 1–2 you hear it first and repeat it) → 2 · *Fill the gaps* (the key term and the important words are hidden; say the whole line) → 3 · *Your own words* (just the question; any correct answer counts, checked for meaning by Llama 3.3 on Workers AI, with a keyword fallback).
 - **More freedom as levels get harder:** in levels 1–2 rounds 1 and 2 want the line itself; from level 3, round 2 also accepts your own correct wording; round 3 always does.
@@ -32,7 +33,9 @@ npm test                     # from the repo root: runs both apps' tests
 
 | Path | What |
 |---|---|
-| `public/js/data/skits.js` | All lessons: levels, skits, terms and questions. Add a skit by adding an object; the tests check it |
+| `public/js/data/skits.js` | Levels, tracks and the first 15 skits; imports the rest |
+| `public/js/data/skits/s1.js` … `s5.js` | The other 77 skits, one file per level (the tests check every one) |
+| `public/js/pick.js` | What Start picks next, and the daily shuffle (same as Skit Spanish) |
 | `public/js/speech.js` | Scoring spoken lines word by word, hiding key words for round 2, which rounds accept your own wording |
 | `public/js/grade.js` | Keyword fallback for the meaning check, the review quiz |
 | `public/js/chart.js` | Generated candlestick and line charts, moving averages, RSI, and what a tap hit |
