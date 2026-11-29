@@ -2,7 +2,8 @@
 // Same engine as Skit Spanish (skits, three rounds, reviews, streaks, save codes), but the
 // questions test understanding: pick an answer, fill in the key word, then explain it yourself.
 
-import { SKITS, LEVELS, skitById, skitsInLevel, allTerms } from "./data/skits.js";
+import { SKITS, LEVELS, TYPES, skitById, skitsInLevel, unlockNeed, allTerms } from "./data/skits.js";
+import { pickNext, dailyOrder } from "./pick.js";
 import { ROUNDS, nextRound, roundOpen, relativeDay, localDay, addDays, inAppBrowser } from "./progress.js";
 import { keywordCheck, buildQuiz } from "./grade.js";
 import { scoreLine, isPass, maskLine, turnMode, acceptsOwnWords, echoes, tokens as tokensOf } from "./speech.js";
@@ -28,17 +29,20 @@ const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--
 export function levelUnlocked(n) {
   if (n <= 1 || S.settings().unlockAll) return true;
   if (!levelUnlocked(n - 1)) return false;
-  return skitsInLevel(n - 1).filter((s) => S.skitProgress(s.id).done).length >= LEVELS[n - 1].unlockAfter;
+  return skitsInLevel(n - 1).filter((s) => S.skitProgress(s.id).done).length >= unlockNeed(n);
 }
 
+/** The level tab you're on (or the highest open one). */
+function currentLevel() {
+  const tab = S.settings().tab ?? 1;
+  return levelUnlocked(tab) ? tab : Math.max(...LEVELS.map((L) => L.n).filter((n) => levelUnlocked(n)));
+}
+
+/** What Start opens: something fresh from your level, a different track from last time (pick.js). */
 function nextSkit(after) {
-  const open = SKITS.filter((s) => levelUnlocked(s.level));
-  const from = after ? open.findIndex((s) => s.id === after) + 1 : 0;
-  const rest = [...open.slice(from), ...open.slice(0, from)];
-  const rounds = (s) => S.skitProgress(s.id).rounds ?? 0;
-  return rest.find((s) => !rounds(s))
-    ?? [...rest].filter((s) => s.id !== after && rounds(s) < 3).sort((a, b) => rounds(a) - rounds(b))[0]
-    ?? rest.find((s) => s.id !== after) ?? open[0];
+  const pool = skitsInLevel(currentLevel());
+  const lastType = (after && skitById(after)?.type) || S.settings().lastType;
+  return pickNext(pool.length ? pool : skitsInLevel(1), (id) => S.skitProgress(id), { after, lastType });
 }
 
 const roundsHtml = (n) => `<span class="rounds" aria-label="${n} of 3 rounds done">${[1, 2, 3].map((k) => `<i class="${k <= n ? "on" : ""}"></i>`).join("")}</span>`;
@@ -164,6 +168,7 @@ function bindCodeBox(rerender) {
 // ───────────────────────── home ─────────────────────────
 
 function viewHome() {
+  const tab = currentLevel();
   const next = nextSkit();
   const np = S.skitProgress(next.id);
   const st = S.stats();
@@ -172,46 +177,63 @@ function viewHome() {
       <img class="hero-logo" src="icon.svg" alt="" width="112" height="112">
       <p class="eyebrow">Skit Stocks · by Polar World</p>
       <h1>Learn the market by talking it through.</h1>
-      <p class="lede">Short scenes with a coach and a classmate. Answer, fill in the blanks, then explain it in your own words. Charts you can tap. Your progress is tracked.</p>
+      <p class="lede">Everything about stocks and how to make money in them, with the rules of Warren Buffett, William O’Neil and Wallstreet Trapper. Short scenes with a coach and a classmate: say your lines out loud, then explain it your way.</p>
       <a class="btn primary big" href="#/skit/${next.id}">▶ ${np.rounds ? `Round ${nextRound(np.rounds)}` : "Start"}: ${esc(next.title)}</a>
       ${st.due ? `<p><a class="btn" href="#/review">🔁 Review ${plural(st.due, "term")}</a></p>` : ""}
       <p class="stats">
         <a href="#/progress">🔥 <b>${st.current}</b> day streak</a>
         <a href="#/terms"><b>${st.terms}</b> terms</a>
         <a href="#/progress"><b>${st.accuracy ?? "–"}${st.accuracy != null ? "%" : ""}</b> first-try</a>
-        <a href="#/progress"><b>${st.roundsDone}</b>/${SKITS.length * 3} rounds</a>
+        <a href="#/progress"><b>${st.roundsDone}</b> rounds</a>
       </p>
     </section>
     ${savingNotice()}
     ${!S.hasProgress() && !S.cloud().code ? `<details class="note restore-home"><summary>Used the app before and lost your progress? Enter your save code</summary>${codeBoxHtml()}</details>` : ""}
-    ${LEVELS.map(levelHtml).join("")}
+    <div class="tabs tabs-5" role="tablist" aria-label="Levels">
+      ${LEVELS.map((L) => {
+        const open = levelUnlocked(L.n);
+        return `<button type="button" role="tab" class="tab ${L.n === tab ? "on" : ""}" aria-selected="${L.n === tab}" data-tab="${L.n}" ${open ? "" : "aria-disabled=\"true\""}>
+          <b>${open ? L.n : "🔒"}</b><span>${esc(L.name)}</span></button>`;
+      }).join("")}
+    </div>
+    ${levelHtml(LEVELS[tab - 1])}
   `);
   bindCodeBox(viewHome);
+  app.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => {
+    const n = +b.dataset.tab;
+    if (!levelUnlocked(n)) { toast(`🔒 Finish ${plural(unlockNeed(n), "skit")} in level ${n - 1} to open level ${n}.`); return; }
+    S.setSetting("tab", n);
+    viewHome();
+  }));
 }
 
+/** One level tab: the six tracks, each with its skits (in a fresh order each day). */
 function levelHtml(L) {
-  const open = levelUnlocked(L.n);
-  const prevDone = L.n > 1 ? skitsInLevel(L.n - 1).filter((s) => S.skitProgress(s.id).done).length : 0;
+  const skits = skitsInLevel(L.n);
+  const day = new Date().toISOString().slice(0, 10);
+  const done = skits.filter((s) => S.skitProgress(s.id).done).length;
   return `
-    <section class="level ${open ? "" : "locked"}" aria-labelledby="lv${L.n}">
+    <section class="level" aria-labelledby="lv${L.n}">
       <div class="level-head">
         <span class="level-n">${L.n}</span>
         <div>
           <h2 id="lv${L.n}">${esc(L.name)}</h2>
-          <p class="muted">${open ? esc(L.blurb) : `🔒 Finish ${plural(L.unlockAfter - prevDone, "more skit")} in level ${L.n - 1} to open this level.`}</p>
+          <p class="muted">${esc(L.blurb)} <b>${done}/${skits.length}</b> done.</p>
         </div>
       </div>
-      <div class="skit-grid">
-        ${skitsInLevel(L.n).map((s) => {
-          const p = S.skitProgress(s.id);
-          const inner = `
-            <span class="mod">${esc(s.module)}</span>
-            <span class="skit-title">${esc(s.title)}</span>
-            <span class="skit-en">${esc(s.sub)}</span>
-            <span class="skit-meta">${p.rounds ? roundsHtml(p.rounds) : `<span class="tag">${plural(s.terms.length, "term")}</span>`}</span>`;
-          return open ? `<a class="skit-card" href="#/skit/${s.id}">${inner}</a>` : `<div class="skit-card" aria-disabled="true">${inner}</div>`;
-        }).join("")}
-      </div>
+      ${Object.entries(TYPES).map(([t, T]) => {
+        const list = dailyOrder(skits.filter((s) => s.type === t), day, `${L.n}${t}`);
+        if (!list.length) return "";
+        return `<section class="type-group"><h3>${T.icon} ${esc(T.name)} <small>${esc(T.en)}</small></h3>
+          <div class="skit-grid">${list.map((s) => {
+            const p = S.skitProgress(s.id);
+            return `<a class="skit-card" href="#/skit/${s.id}">
+              <span class="mod">${esc(s.module)}</span>
+              <span class="skit-title">${esc(s.title)}</span>
+              <span class="skit-en">${esc(s.sub)}</span>
+              <span class="skit-meta">${p.rounds ? roundsHtml(p.rounds) : `<span class="tag">${plural(s.terms.length, "term")}</span>`}</span></a>`;
+          }).join("")}</div></section>`;
+      }).join("")}
     </section>`;
 }
 
@@ -289,6 +311,7 @@ function closeSheet() { document.getElementById("sheet")?.classList.remove("show
 
 function startSkit(skit, round = 1) {
   S.startSkit(skit.id);
+  if (S.settings().lastType !== skit.type) S.setSetting("lastType", skit.type);
   S.askToKeepData();
   P = {
     skit, round, i: 0, token: Symbol("skit"),

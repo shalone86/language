@@ -1,3 +1,8 @@
+import { S1 } from "./skits/s1.js";
+import { S2 } from "./skits/s2.js";
+import { S3 } from "./skits/s3.js";
+import { S4 } from "./skits/s4.js";
+import { S5 } from "./skits/s5.js";
 // The skits. Plain data: add a skit by adding an object here (test/data.test.js checks it).
 //
 // Levels 1–3 follow the course syllabus (Trapper University modules 1–7, in order).
@@ -23,20 +28,30 @@
 // }
 
 export const LEVELS = [
-  { n: 1, name: "Money mindset", unlockAfter: 0, blurb: "Paying yourself first, opening the right account, and compound interest. (Modules 1–3)" },
-  { n: 2, name: "How the market works", unlockAfter: 2, blurb: "IPOs, exchanges, orders, sectors, market cap and your watchlist. (Modules 4–6)" },
-  { n: 3, name: "Research & strategy", unlockAfter: 2, blurb: "Financial statements, value vs. value traps, trading styles, LEAPS and hedging. (Module 7)" },
-  { n: 4, name: "Reading charts", unlockAfter: 2, blurb: "Candles, trends, support and resistance, patterns, moving averages and RSI. (Basics)" },
-  { n: 5, name: "Bonds & risk", unlockAfter: 2, blurb: "Bonds and yields, dividends, and protecting your money with position sizing and stops. (Basics)" },
+  { n: 1, name: "Rookie", unlockAfter: 0, blurb: "Money mindset, opening your account, and the first rules from Buffett, O’Neil and Wallstreet Trapper." },
+  { n: 2, name: "Getting in the game", unlockAfter: 5, blurb: "How the market works, your first trades, and how the greats pick stocks." },
+  { n: 3, name: "Building a portfolio", unlockAfter: 5, blurb: "Reading companies, value vs. growth, CAN SLIM, and building positions." },
+  { n: 4, name: "Reading the market", unlockAfter: 5, blurb: "Charts, bases and breakouts, market direction, and timing your buys." },
+  { n: 5, name: "Playing like a pro", unlockAfter: 5, blurb: "Bonds, dividends, options, taxes, and the discipline that keeps your money growing." },
 ];
 
-const COACH = { name: "Coach Dre", voice: "orion", gender: "m" };
-const MAYA = { name: "Maya", voice: "thalia", gender: "f" };
+// Six tracks. Every level has three skits in each.
+export const TYPES = {
+  mindset: { icon: "🧠", name: "Mindset & money", en: "The trappin’ mindset, habits and emotions" },
+  basics: { icon: "🏦", name: "Market basics", en: "Accounts, orders, exchanges, funds, bonds" },
+  buffett: { icon: "🏛️", name: "Buffett value", en: "Moats, margin of safety, Mr. Market" },
+  oneil: { icon: "🚀", name: "O’Neil growth", en: "CAN SLIM, bases, buy points, the 7–8% rule" },
+  charts: { icon: "📈", name: "Charts & signals", en: "Candles, trends, patterns, indicators" },
+  risk: { icon: "🛡️", name: "Risk & strategy", en: "Position size, stops, options, hedging" },
+};
 
-export const SKITS = [
+export const COACH = { name: "Coach Dre", voice: "orion", gender: "m" };
+export const MAYA = { name: "Maya", voice: "thalia", gender: "f" };
+
+const BASE = [
   // ───────────────────────── Level 1 · Money mindset ─────────────────────────
   {
-    id: "pay-yourself-first", level: 1, module: "Module 1", title: "Pay yourself first", sub: "Saving vs. investing",
+    id: "pay-yourself-first", level: 1, type: "mindset", module: "Module 1", title: "Pay yourself first", sub: "Saving vs. investing",
     scene: "Payday. Coach Dre catches you about to spend your whole check.",
     cast: { coach: COACH },
     terms: [
@@ -89,7 +104,7 @@ export const SKITS = [
     ],
   },
   {
-    id: "brokerage-setup", level: 1, module: "Module 2", title: "Opening your brokerage account", sub: "Platforms, account types, funding",
+    id: "brokerage-setup", level: 1, type: "basics", module: "Module 2", title: "Opening your brokerage account", sub: "Platforms, account types, funding",
     scene: "Maya just opened her first brokerage account and is helping you pick yours.",
     cast: { maya: MAYA },
     terms: [
@@ -158,7 +173,7 @@ export const SKITS = [
     ],
   },
   {
-    id: "compound-interest", level: 1, module: "Module 3", title: "The eighth wonder", sub: "Compound interest",
+    id: "compound-interest", level: 1, type: "mindset", module: "Module 3", title: "The eighth wonder", sub: "Compound interest",
     scene: "Coach Dre pulls out a calculator. “This is the main tool you’ll ever have.”",
     cast: { coach: COACH },
     terms: [
@@ -208,7 +223,7 @@ export const SKITS = [
 
   // ───────────────────────── Level 2 · How the market works ─────────────────────────
   {
-    id: "ipo-exchanges", level: 2, module: "Module 4", title: "From startup to stock ticker", sub: "Underwriting, IPOs and exchanges",
+    id: "ipo-exchanges", level: 2, type: "basics", module: "Module 4", title: "From startup to stock ticker", sub: "Underwriting, IPOs and exchanges",
     scene: "A company called Polar Snacks is going public. Coach Dre walks you through how.",
     cast: { coach: COACH },
     terms: [
@@ -267,7 +282,7 @@ export const SKITS = [
     ],
   },
   {
-    id: "orders", level: 2, module: "Basics", title: "Placing your first order", sub: "Bid, ask and order types",
+    id: "orders", level: 2, type: "basics", module: "Basics", title: "Placing your first order", sub: "Bid, ask and order types",
     scene: "You’re about to buy your first shares. Maya is watching over your shoulder.",
     cast: { maya: MAYA },
     terms: [
@@ -316,7 +331,7 @@ export const SKITS = [
     ],
   },
   {
-    id: "sectors-caps", level: 2, module: "Module 5", title: "Eleven neighborhoods", sub: "Sectors and market cap",
+    id: "sectors-caps", level: 2, type: "basics", module: "Module 5", title: "Eleven neighborhoods", sub: "Sectors and market cap",
     scene: "Coach Dre spreads a map on the table: “The market has 11 neighborhoods.”",
     cast: { coach: COACH },
     terms: [
@@ -372,7 +387,7 @@ export const SKITS = [
     ],
   },
   {
-    id: "watchlist-etfs", level: 2, module: "Module 6", title: "Building your watchlist", sub: "Companies, index funds and ETFs",
+    id: "watchlist-etfs", level: 2, type: "basics", module: "Module 6", title: "Building your watchlist", sub: "Companies, index funds and ETFs",
     scene: "Maya shows you her watchlist. “I don’t own all of these. I just watch them.”",
     cast: { maya: MAYA },
     terms: [
@@ -431,7 +446,7 @@ export const SKITS = [
 
   // ───────────────────────── Level 3 · Research & strategy ─────────────────────────
   {
-    id: "financial-statements", level: 3, module: "Module 7", title: "Reading the report card", sub: "Net income, operating income, debt and liquidity",
+    id: "financial-statements", level: 3, type: "buffett", module: "Module 7", title: "Reading the report card", sub: "Net income, operating income, debt and liquidity",
     scene: "Coach Dre slides you a company’s financial statements. “Is this business healthy?”",
     cast: { coach: COACH },
     terms: [
@@ -474,7 +489,7 @@ export const SKITS = [
     ],
   },
   {
-    id: "value-vs-trap", level: 3, module: "Module 7", title: "Cheap or broken?", sub: "Value stocks vs. value traps",
+    id: "value-vs-trap", level: 3, type: "buffett", module: "Module 7", title: "Cheap or broken?", sub: "Value stocks vs. value traps",
     scene: "Maya found a stock with a P/E of 4. “It’s so cheap! Should I load up?”",
     cast: { maya: MAYA, coach: COACH },
     terms: [
@@ -520,7 +535,7 @@ export const SKITS = [
     ],
   },
   {
-    id: "trading-styles", level: 3, module: "Module 7", title: "Pick your style", sub: "Swing trading, long-term, LEAPS and hedging",
+    id: "trading-styles", level: 3, type: "risk", module: "Module 7", title: "Pick your style", sub: "Swing trading, long-term, LEAPS and hedging",
     scene: "Coach Dre: “Different tools for different jobs. Let’s match them.”",
     cast: { coach: COACH },
     terms: [
@@ -587,7 +602,7 @@ export const SKITS = [
 
   // ───────────────────────── Level 4 · Reading charts ─────────────────────────
   {
-    id: "candles-trend", level: 4, module: "Basics", title: "Candles and trends", sub: "Reading candlesticks, higher highs and lows",
+    id: "candles-trend", level: 4, type: "charts", module: "Basics", title: "Candles and trends", sub: "Reading candlesticks, higher highs and lows",
     scene: "Coach Dre opens a chart. “Every candle is a little story.”",
     cast: { coach: COACH },
     terms: [
@@ -640,7 +655,7 @@ export const SKITS = [
     ],
   },
   {
-    id: "support-resistance", level: 4, module: "Basics", title: "Floors and ceilings", sub: "Support, resistance and breakouts",
+    id: "support-resistance", level: 4, type: "charts", module: "Basics", title: "Floors and ceilings", sub: "Support, resistance and breakouts",
     scene: "Maya: “This stock keeps bouncing between the same two prices. What’s going on?”",
     cast: { maya: MAYA, coach: COACH },
     terms: [
@@ -680,7 +695,7 @@ export const SKITS = [
     ],
   },
   {
-    id: "patterns", level: 4, module: "Basics", title: "Double trouble", sub: "Double tops and head and shoulders",
+    id: "patterns", level: 4, type: "charts", module: "Basics", title: "Double trouble", sub: "Double tops and head and shoulders",
     scene: "Coach Dre: “Some shapes show up again and again. Learn to spot them.”",
     cast: { coach: COACH },
     terms: [
@@ -721,7 +736,7 @@ export const SKITS = [
     ],
   },
   {
-    id: "indicators", level: 4, module: "Basics", title: "The dashboard", sub: "Moving averages, golden cross and RSI",
+    id: "indicators", level: 4, type: "charts", module: "Basics", title: "The dashboard", sub: "Moving averages, golden cross and RSI",
     scene: "Maya added lines to her chart and now it looks like spaghetti. Coach Dre helps.",
     cast: { maya: MAYA, coach: COACH },
     terms: [
@@ -772,7 +787,7 @@ export const SKITS = [
 
   // ───────────────────────── Level 5 · Bonds & risk ─────────────────────────
   {
-    id: "bonds", level: 5, module: "Basics", title: "Lending, not owning", sub: "Bonds, coupons and yields",
+    id: "bonds", level: 5, type: "basics", module: "Basics", title: "Lending, not owning", sub: "Bonds, coupons and yields",
     scene: "Coach Dre: “Stocks make you an owner. Bonds make you the lender.”",
     cast: { coach: COACH },
     terms: [
@@ -827,7 +842,7 @@ export const SKITS = [
     ],
   },
   {
-    id: "dividends", level: 5, module: "Basics", title: "Getting paid to wait", sub: "Dividends and dividend yield",
+    id: "dividends", level: 5, type: "basics", module: "Basics", title: "Getting paid to wait", sub: "Dividends and dividend yield",
     scene: "Maya just got $12 from a stock she owns. “Free money?”",
     cast: { maya: MAYA },
     terms: [
@@ -877,7 +892,7 @@ export const SKITS = [
     ],
   },
   {
-    id: "risk", level: 5, module: "Basics", title: "Don’t blow up", sub: "Position sizing, stops and risk/reward",
+    id: "risk", level: 5, type: "risk", module: "Basics", title: "Don’t blow up", sub: "Position sizing, stops and risk/reward",
     scene: "Coach Dre: “Great traders aren’t right all the time. They just lose small.”",
     cast: { coach: COACH },
     terms: [
@@ -918,6 +933,10 @@ export const SKITS = [
   },
 ];
 
+export const SKITS = [...BASE, ...S1, ...S2, ...S3, ...S4, ...S5];
+
 export const skitById = (id) => SKITS.find((s) => s.id === id);
+/** How many finished skits in the level below open a level (never more than it has). */
+export const unlockNeed = (level) => (level <= 1 ? 0 : Math.min(LEVELS[level - 1].unlockAfter, SKITS.filter((s) => s.level === level - 1).length));
 export const skitsInLevel = (n) => SKITS.filter((s) => s.level === n);
 export const allTerms = () => SKITS.flatMap((s) => s.terms.map((t) => ({ ...t, skit: s.id })));
