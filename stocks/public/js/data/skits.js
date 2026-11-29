@@ -1,3 +1,6 @@
+// The recurring characters live in cast.js, loaded before the per-level skit files (which import them from here).
+import { COACH, MAYA } from "./cast.js";
+export { COACH, MAYA };
 import { S1 } from "./skits/s1.js";
 import { S2 } from "./skits/s2.js";
 import { S3 } from "./skits/s3.js";
@@ -45,8 +48,7 @@ export const TYPES = {
   risk: { icon: "🛡️", name: "Risk & strategy", en: "Position size, stops, options, hedging" },
 };
 
-export const COACH = { name: "Coach Dre", voice: "orion", gender: "m" };
-export const MAYA = { name: "Maya", voice: "thalia", gender: "f" };
+
 
 const BASE = [
   // ───────────────────────── Level 1 · Money mindset ─────────────────────────
