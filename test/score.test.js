@@ -90,3 +90,9 @@ test("fold keeps length so highlights map back", () => {
   assert.equal(fold("Pásele"), "pasele");
   assert.equal(fold("AÑO"), "año");
 });
+
+test("little words the recognizer glues together still count (ya pe, sí pe, ya po, sí po)", () => {
+  assert.equal(scoreLine(["Ya pe, vamos de una vez."], "Yape, vamos de una vez.").result, "great");
+  assert.equal(scoreLine(["Sí pe, claro."], "Sipe, claro.").result, "great");
+  assert.equal(scoreLine(["Ya po, al tiro."], "Yapo, al tiro.").result, "great");
+});

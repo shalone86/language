@@ -43,7 +43,7 @@ const CANON = {
 // Multi-word spellings, fixed before splitting into words.
 const PHRASE_CANON = [
   [/\bque hubo\b/g, "quiubo"], [/\bqui hubo\b/g, "quiubo"],
-  [/\bno mas\b/g, "nomas"], [/\bsipo\b/g, "si po"], [/\bya po\b/g, "ya po"],
+  [/\bno mas\b/g, "nomas"], [/\bsipo\b/g, "si po"], [/\byapo\b/g, "ya po"], [/\byape\b/g, "ya pe"], [/\bsipe\b/g, "si pe"],
 ];
 
 /** Lowercase, drop accents (but keep ñ), punctuation and apostrophes; spell out numbers. */
