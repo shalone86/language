@@ -14,6 +14,7 @@
 
 import { settings } from "./store.js";
 import { health, serverTts } from "./api.js";
+import { DIALECTS } from "./data/dialects.js";
 
 const cache = new Map(); // `${voice}|${text}` → Promise<object URL>
 const player = typeof Audio !== "undefined" ? new Audio() : null;
@@ -36,6 +37,17 @@ function pickVoice(gender) {
     return pool.find((v) => g.test(v.name)) ?? pool.find((v) => /natural|neural|enhanced|premium|google/i.test(v.name)) ?? pool[0];
   }
   return null;
+}
+
+// Argentina, Peru, Chile and Puerto Rico have no AI voice of their own yet, only neutral ones.
+// Some devices do have a good one (Edge's "Natural" voices, iPhone "Enhanced" ones): use it then.
+const NEUTRAL = new Set(["selena", "aquila"]);
+const GOOD = /natural|neural|enhanced|premium|mejorada/i;
+const MEN = /tomas|tomás|lorenzo|alex|victor|víctor|gonzalo|diego|carlos|jorge|juan/i;
+export function localVoice(country, voice, gender, voices = browserVoices()) {
+  const D = DIALECTS[country];
+  if (!D || D.native === "full" || !NEUTRAL.has(voice)) return null;
+  return voices.find((v) => v.lang.replace("_", "-").toLowerCase() === D.locale.toLowerCase() && GOOD.test(v.name) && MEN.test(v.name) === (gender === "m")) ?? null;
 }
 
 async function useServer() {
@@ -84,7 +96,7 @@ function playThrough(url, rate, id) {
   });
 }
 
-async function speakBrowser(text, rate, id, gender) {
+async function speakBrowser(text, rate, id, gender, local = null) {
   if (typeof speechSynthesis === "undefined") throw new Error("This device can’t speak text aloud.");
   const synth = speechSynthesis;
   if (synth.speaking || synth.pending) {
@@ -96,7 +108,7 @@ async function speakBrowser(text, rate, id, gender) {
   const attempt = () => new Promise((resolve) => {
     const u = new SpeechSynthesisUtterance(text);
     utterance = u;
-    const v = pickVoice(gender);
+    const v = local ?? pickVoice(gender);
     if (v) u.voice = v;
     u.lang = v?.lang ?? "es-MX";
     u.rate = rate;
@@ -120,10 +132,15 @@ async function speakBrowser(text, rate, id, gender) {
  * Say text aloud in a character's voice. slow=true plays at ~65% speed.
  * Resolves when playback ends.
  */
-export async function speak(text, { voice = "estrella", gender = "f", slow = false, rate = 1 } = {}) {
+export async function speak(text, { voice = "estrella", gender = "f", slow = false, rate = 1, country = "" } = {}) {
   stop();
   const id = playId;
   const r = rate * (slow ? 0.65 : 1);
+  const local = settings().ttsSource === "auto" ? localVoice(country, voice, gender) : null;
+  if (local) {
+    try { return await speakBrowser(text, r, id, gender, local); } catch (e) { console.warn("Local voice failed, using the AI voice", e); }
+    if (id !== playId) return;
+  }
   if (player && (await useServer())) {
     try {
       const url = await serverUrl(text, voice);

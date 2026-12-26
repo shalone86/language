@@ -11,6 +11,8 @@ import { phraseRanges, phrasesIn, buildReview, meVoice } from "./review.js";
 import { inAppBrowser, ROUNDS, nextRound, roundOpen, maskLine, relativeDay, localDay, addDays, saidPhrase, wordsOf } from "./progress.js";
 import * as S from "./store.js";
 import { sfx, installClickSounds } from "./sound.js";
+import { DIALECTS, KINDS, dialect, callerName } from "./data/dialects.js";
+import * as Calls from "./calls.js";
 import { startSync, restore, onStatus, status as syncStatus, syncSoon } from "./sync.js";
 
 const app = document.getElementById("app");
@@ -21,7 +23,7 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** Came through: the words matched, or (round 3, reviews) the reply made sense. */
-const passed = (r) => isPass(r ?? {}) || r?.result === "sense";
+const passed = (r) => isPass(r ?? {}) || r?.result === "sense" || r?.result === "answered";
 
 // The app's main web address. Progress is stored per address, so other addresses get a notice.
 const HOME_HOST = "hablar.shalonely.com";
@@ -71,6 +73,8 @@ const roundsHtml = (n) => `<span class="rounds" aria-label="${n} of 3 rounds don
 const routes = [
   [/^$/, viewHome],
   [/^skit\/([\w-]+)$/, viewSkit],
+  [/^llamada\/([\w-]+)$/, viewCall],
+  [/^acento(?:\/(\w\w))?$/, viewDialect],
   [/^repaso$/, viewReview],
   [/^progreso$/, viewProgress],
   [/^frases$/, viewPhrases],
@@ -79,6 +83,7 @@ const routes = [
 
 function route() {
   leaveSkit();
+  stopRinging();
   const path = location.hash.replace(/^#\/?/, "");
   for (const [re, fn] of routes) {
     const m = path.match(re);
@@ -146,8 +151,9 @@ function viewHome() {
       <img class="hero-logo" src="icon.svg" alt="" width="112" height="112">
       <p class="eyebrow">Skit Spanish · by Polar World</p>
       <h1>Habla sin miedo.</h1>
-      <p class="lede">Live a day in Mexico: chores at home, work, school, the street, meeting people. The AI plays everyone else, you play you. Say your lines out loud and the app tells you if they came through.</p>
+      <p class="lede">Live a day in ${PLACE[c]}: chores at home, work, school, the street, meeting people. The AI plays everyone else, you play you. Say your lines out loud and the app tells you if they came through.</p>
       <a class="btn primary big" href="#/skit/${next.id}">▶ ${np.rounds ? `Ronda ${nextRound(np.rounds)}` : "Practicar"}: ${esc(next.title)} ${COUNTRIES[next.country].flag}</a>
+      ${Calls.config().on || Calls.support() === "none" ? "" : `<p><a class="btn small" href="#/ajustes">📞 Let them call you, 1 to 10 times a day</a></p>`}
       ${st.due ? `<p><a class="btn" href="#/repaso">🔁 Repaso: ${plural(st.due, "phrase")} to review</a></p>` : ""}
       <p class="stats">
         <a href="#/progreso">🔥 <b>${st.current}</b> day streak</a>
@@ -166,10 +172,11 @@ function viewHome() {
           ${Object.entries(COUNTRIES).map(([k, v]) => {
             const n = SKITS.filter((x) => x.country === k).length;
             return `<button type="button" class="country ${k === c ? "on" : ""}" role="radio" aria-checked="${k === c}" data-country="${k}">
-              <span class="flag" aria-hidden="true">${v.flag}</span><b>${esc(v.name)}</b><small>${k === "mx" ? `${n} skits · daily life` : plural(n, "skit")}</small></button>`;
+              <span class="flag" aria-hidden="true">${v.flag}</span><b>${esc(v.name)}</b><small>${plural(n, "skit")}</small></button>`;
           }).join("")}
         </div>
       </details>
+      <p class="talk"><a href="#/acento/${c}">🗣️ How people talk in ${esc(PLACE[c])}</a> <span class="muted small">${esc(dialect(c).talk)}</span></p>
     </section>
     <div class="tabs" role="tablist" aria-label="Levels">
       ${LEVELS.map((L) => {
@@ -277,6 +284,8 @@ function viewSkit(id, chosen) {
         : round === 2 ? "🧩 → 🎙️ Half the words of your lines are blanks (the slang first). Say the whole line. Tap 👀 to peek."
         : "💭 → 🎙️ No Spanish on screen — just what you want to say, in English. Say it your way: anything that makes sense in the conversation counts."}</div>
 
+      ${tipHtml(skit)}
+
       <h2>Frases de hoy <small>tap to hear</small></h2>
       <div class="chips">${skit.phrases.map((p, i) => `<button type="button" class="chip${p.spicy ? " spicy" : ""}" data-phrase="${i}">${esc(p.es)}</button>`).join("")}</div>
       <p class="muted small">${round === 1 ? "You’ll meet these in the conversation. No need to memorize them now." : "Try to use these — they’re what the blanks are hiding."}</p>
@@ -301,19 +310,20 @@ function bindToggles() {
 
 // ───────────────────────── the stage (skits and reviews) ─────────────────────────
 
-function startSkit(skit, round = 1) {
+function startSkit(skit, round = 1, call = false) {
+  if (call) skit = asCall(skit);
   S.startSkit(skit.id);
   if (S.settings().lastType !== skit.type) S.setSetting("lastType", skit.type);
   S.askToKeepData();
   const mv = meVoice(skit);
   P = {
-    skit, level: LEVELS[skit.level - 1], round, echo: echoFor(skit, round), meVoice: mv,
+    skit, call, level: LEVELS[skit.level - 1], round, echo: echoFor(skit, round), meVoice: mv,
     i: 0, firstTry: 0, meLines: skit.lines.filter((l) => l.who === "me").length,
     tries: 0, peeked: false, rec: null, take: null, result: null, busy: false, learned: new Set(),
     token: Symbol("skit"),
   };
-  prefetch(skit.lines.flatMap((l) => (l.who === "me" ? lineOptions(l).map((t) => [t, mv]) : [[l.es, skit.cast[l.who].voice]])));
-  openStage(`${skit.title}`, `${COUNTRIES[skit.country].flag} · Ronda ${round}`, `#/skit/${skit.id}`);
+  prefetch(skit.lines.filter((l) => l.who !== "scene").flatMap((l) => (l.who === "me" ? lineOptions(l).map((t) => [t, mv]) : [[l.es, skit.cast[l.who].voice]])));
+  openStage(call ? `📞 ${skit.cast.caller.name}` : skit.title, `${COUNTRIES[skit.country].flag} ${call ? `${skit.title} ` : ""}· Ronda ${round}`, call ? "#/" : `#/skit/${skit.id}`);
 }
 
 function openStage(title, sub, backHref) {
@@ -358,11 +368,11 @@ async function advance() {
     appendMyBubble(line, P.i);
     P.tries = 0; P.peeked = false; P.result = null; P.take = null; P.graded = false;
     renderDock();
-    if (P.echo) {
+    if (P.echo && !line.answer) {
       await modelSay(line).catch(() => {});
       if (!P || P.token !== tok) return;
     }
-    if (S.settings().handsFree && micSupported()) toggleRec();
+    if ((S.settings().handsFree || P.call) && micSupported()) toggleRec();
     return;
   }
   if (P && P.token === tok) (P.review ? finishReview() : finishSkit());
@@ -370,10 +380,12 @@ async function advance() {
 
 function sayAi(line) {
   const c = P.skit.cast[line.who];
-  return speak(line.es, { voice: c.voice, gender: c.gender, rate: aiRate() });
+  return speak(line.es, { voice: c.voice, gender: c.gender, rate: aiRate(), country: accentOf(line) });
 }
 
 const lineVoice = (line) => line.voice ?? P.meVoice;
+/** Whose accent a line has (reviews mix countries; a mini-scene's country is on the learner's line). */
+const accentOf = (line) => line.country ?? (P.review ? P.skit.lines[P.skit.lines.indexOf(line) + 1]?.country : null) ?? P.skit.country;
 
 /** Say the learner's line (or each choice) in the model voice. */
 async function modelSay(line, { slow = false } = {}) {
@@ -383,7 +395,7 @@ async function modelSay(line, { slow = false } = {}) {
   for (const [k, t] of texts.entries()) {
     if (!P || P.token !== tok) return;
     highlightOption(k);
-    await speak(t, { voice: v, gender: voiceGender(v), slow, rate: 0.95 });
+    await speak(t, { voice: v, gender: voiceGender(v), slow, rate: 0.95, country: accentOf(line) });
     if (k < texts.length - 1) await sleep(350);
   }
   highlightOption(-1);
@@ -418,7 +430,7 @@ function appendAiBubble(line) {
     <p class="es">${highlight(line.es, P.skit)}</p>
     <p class="en" ${S.settings().showEn ? "" : "hidden"}>${esc(line.en)}</p>
     <span class="bubble-tools"><button type="button" class="mini" data-replay aria-label="Hear it again">🔁</button><button type="button" class="mini" data-en aria-label="Show English">EN</button></span>`;
-  li.querySelector("[data-replay]").addEventListener("click", () => speak(line.es, { voice: c.voice, gender: c.gender, rate: aiRate() }).catch((e) => toast(e.message)));
+  li.querySelector("[data-replay]").addEventListener("click", () => speak(line.es, { voice: c.voice, gender: c.gender, rate: aiRate(), country: accentOf(line) }).catch((e) => toast(e.message)));
   li.querySelector("[data-en]").addEventListener("click", () => { const en = li.querySelector(".en"); en.hidden = !en.hidden; });
   bindPhrases(li);
   document.getElementById("convo").append(li);
@@ -449,7 +461,7 @@ function appendMyBubble(line, idx) {
   const label = line.choices ? ` <small>· say either one</small>` : P.round === 3 ? ` <small>· say it your way</small>` : "";
   li.innerHTML = `
     <span class="name">Tú${label}</span>
-    ${line.hint ? `<p class="hint small">💬 Use the slang for <b>${esc(line.hint)}</b></p>` : ""}
+    ${line.hint ? `<p class="hint small">💬 Use the phrase for <b>${esc(line.hint)}</b></p>` : ""}
     ${opts.map((o, k) => optionHtml(o, k)).join(line.choices ? `<span class="or">o</span>` : "")}`;
   bindPhrases(li);
   li.querySelectorAll(".blank").forEach((b) => b.addEventListener("click", () => {
@@ -531,7 +543,7 @@ function renderDock(mode) {
   const stuck = P.tries >= 2 && !(r && passed(r));
   const canPeek = P.round > 1 && !P.peeked;
   dock.innerHTML = `
-    ${r ? resultHtml(r) : P.round === 1 ? `<p class="sound-tip"><b>🔊 ${esc(tip.sound)}</b> ${esc(tip.tip)}</p>` : ""}
+    ${r ? resultHtml(r) : line.answer ? `<p class="sound-tip"><b>📞 Pick up:</b> say ${esc(line.es)} That’s how people answer the phone in ${esc(PLACE[P.skit.country])}.</p>` : P.round === 1 ? `<p class="sound-tip"><b>🔊 ${esc(tip.sound)}</b> ${esc(tip.tip)}</p>` : ""}
     <div class="dock-row">
       <button type="button" class="tool" data-act="hear" aria-label="Hear the line">👂<span>Oír</span></button>
       <button type="button" class="tool" data-act="slow" aria-label="Hear it slowly">🐢<span>Despacio</span></button>
@@ -558,6 +570,7 @@ function resultHtml(r) {
   switch (r.result) {
     case "great": return `<p class="result good"><b>${pick(["¡Eso!", "¡Perfecto!", "¡Órale, muy bien!", "¡Qué chido!", "¡Excelente!"])}</b> ${r.self ? "" : "Every word came through."}</p>`;
     case "pass": return `<p class="result good"><b>${pick(["¡Bien!", "¡Muy bien!", "¡Ándale!"])}</b> They’d understand you. ${r.tip ? esc(r.tip.message) : r.words?.some((w) => w.status !== "ok") ? "Tap an orange word to hear it." : ""}</p>`;
+    case "answered": return `<p class="result good"><b>¡Eso!</b> That’s how you answer the phone in ${esc(PLACE[P.skit.country])}.</p>`;
     case "sense": return `<p class="result good"><b>${pick(["¡Eso!", "¡Bien dicho!", "¡Así se habla!"])}</b> That works in this conversation. ${r.note ? esc(r.note) : ""}
       <span class="heard">The script says: “${esc(lineOptions(line)[0])}”</span></p>`;
     case "try": {
@@ -656,11 +669,13 @@ async function finishRec() {
   P.tries++;
   const line = P.skit.lines[P.i];
   const h = await health();
-  if (!h.stt) {
+  if (line.answer) {
+    P.result = { result: "answered", words: [] }; // picking up the phone: any voice will do
+  } else if (!h.stt) {
     P.result = { result: "self" };
   } else {
     try {
-      const out = await transcribe(take.wav);
+      const out = await transcribe(take.wav, accentOf(line));
       if (!P || P.token !== tok) return;
       P.result = await grade(line, out.text);
       P.result.text = out.text;
@@ -681,7 +696,7 @@ async function finishRec() {
 function bindWordTaps() {
   currentBubble()?.querySelectorAll("[data-say]").forEach((b) => b.addEventListener("click", () => {
     const v = lineVoice(P.skit.lines[P.i]);
-    speak(b.dataset.say, { voice: v, gender: voiceGender(v), slow: true }).catch((e) => toast(e.message));
+    speak(b.dataset.say, { voice: v, gender: voiceGender(v), slow: true, country: accentOf(P.skit.lines[P.i]) }).catch((e) => toast(e.message));
   }));
 }
 
@@ -712,7 +727,7 @@ function onPass() {
   currentBubble()?.classList.add("passed");
   confetti(document.querySelector(".mic"));
   const tok = P.token, i = P.i;
-  setTimeout(() => { if (P && P.token === tok && P.i === i) nextLine(); }, P.result.result === "great" ? 1100 : 2200);
+  setTimeout(() => { if (P && P.token === tok && P.i === i) nextLine(); }, ["great", "answered"].includes(P.result.result) ? 1100 : 2200);
 }
 
 function nextLine() {
@@ -743,7 +758,8 @@ function peekInto(li, line) {
 }
 
 function finishSkit() {
-  const skit = P.skit, round = P.round;
+  const skit = skitById(P.skit.id), round = P.round;
+  if (P.call) sfx.hangup();
   const before = LEVELS.map((L) => levelUnlocked(L.n, skit.country));
   const was = S.skitProgress(skit.id).rounds ?? 0;
   S.finishSkit(skit.id, round);
@@ -757,7 +773,8 @@ function finishSkit() {
   const li = document.createElement("li");
   li.className = "finish";
   li.innerHTML = `
-    <h2>${pick(["¡Lo lograste!", "¡Qué chido!", "¡Bien hecho!"])}</h2>
+    <h2>${pick(["¡Lo lograste!", "¡Muy bien!", "¡Bien hecho!"])}</h2>
+    ${P.call ? `<p class="muted">📞 You did a whole phone call in Spanish.</p>` : ""}
     <p class="big-rounds">${roundsHtml(Math.max(was, round))}</p>
     <p><b>Ronda ${round} · ${esc(ROUNDS[round - 1].name)}</b> done. ${P.firstTry} of ${P.meLines} lines on the first try.</p>
     <p class="muted small">🔥 ${plural(st.current, "day")} in a row · ${plural(st.words, "word")} learned · ${plural(st.phrases, "phrase")}</p>
@@ -808,7 +825,7 @@ function viewReview() {
   const practice = [...all].sort((a, b) => (a.box ?? 1) - (b.box ?? 1) || (a.due < b.due ? -1 : 1)).slice(0, 6);
   render(`
     <h1>Repaso</h1>
-    <p class="lede">A quick test: you hear the line before, then say your reply with <b>no Spanish on screen</b>. Use the slang phrase — any reply that makes sense counts.</p>
+    <p class="lede">A quick test: you hear the line before, then say your reply with <b>no Spanish on screen</b>. Use the local phrase — any reply that makes sense counts.</p>
     ${due.length
       ? `<p><button type="button" class="btn primary big" id="go">▶ Review ${plural(due.length, "phrase")}</button></p>`
       : `<p class="note good">✓ Nothing due today. Next review: <b>${upcoming[0] ? relativeDayFuture(upcoming[0].due) : "—"}</b>.</p>
@@ -913,7 +930,7 @@ function showPhrase(skit, i) {
     <p class="muted small">${COUNTRIES[country].flag} ${COUNTRIES[country].name}</p>
     <div class="row"><button type="button" class="btn small" data-a="1">👂 Oír</button><button type="button" class="btn small" data-a="slow">🐢 Despacio</button></div>`;
   sheet.classList.add("show");
-  const say = (slow) => speak(stripPunct(p.es), { voice, gender: voiceGender(voice), slow }).catch((e) => toast(e.message));
+  const say = (slow) => speak(stripPunct(p.es), { voice, gender: voiceGender(voice), slow, country }).catch((e) => toast(e.message));
   sheet.querySelector(".close").addEventListener("click", closeSheet);
   sheet.querySelector("[data-a='1']").addEventListener("click", () => say(false));
   sheet.querySelector("[data-a=slow]").addEventListener("click", () => say(true));
@@ -1053,7 +1070,7 @@ function viewProgress() {
       ${tile("📅", st.daysUsed, st.daysUsed === 1 ? "day used" : "days used")}
       ${tile("🕒", relativeDay(st.lastDay), "last practice")}
       ${tile("💬", st.words, "words learned", "said correctly at least once")}
-      ${tile("🌶️", st.phrases, "slang phrases", `<a href="#/frases">see them</a>`)}
+      ${tile("🌶️", st.phrases, "local phrases", `<a href="#/frases">see them</a>`)}
       ${tile("🎙️", st.lines, "lines spoken", `${st.passed} came through`)}
       ${tile("⏱", st.seconds < 60 ? `${Math.round(st.seconds)}s` : `${Math.round(st.seconds / 60)} min`, "time talking", "out loud, in Spanish")}
       ${tile("🔁", st.due, "to review", st.due ? `<a href="#/repaso">review now</a>` : "all caught up")}
@@ -1114,14 +1131,14 @@ function viewPhrases() {
       return `<section class="phrase-group">
         <h2>${COUNTRIES[s.country].flag} <a href="#/skit/${s.id}">${esc(s.title)}</a></h2>
         <ul class="phrase-list">${ps.map((p) => `
-          <li><button type="button" class="chip" data-say="${esc(stripPunct(p.es))}" data-voice="${Object.values(s.cast)[0].voice}">${esc(p.es)}</button>
+          <li><button type="button" class="chip" data-say="${esc(stripPunct(p.es))}" data-voice="${Object.values(s.cast)[0].voice}" data-country="${s.country}">${esc(p.es)}</button>
             <span>${esc(p.en)}</span>
-            <q class="muted small" data-say="${esc(p.line)}" data-voice="${meVoice(s)}">${esc(p.line)}</q></li>`).join("")}</ul>
+            <q class="muted small" data-say="${esc(p.line)}" data-voice="${meVoice(s)}" data-country="${s.country}">${esc(p.line)}</q></li>`).join("")}</ul>
       </section>`;
     }).join("") : `<p class="note">Nothing yet. <a href="#/skit/${nextSkit().id}">Play your first skit</a> and the phrases you say will collect here.</p>`}
   `);
   app.querySelectorAll("[data-say]").forEach((b) => b.addEventListener("click", () =>
-    speak(b.dataset.say, { voice: b.dataset.voice, gender: voiceGender(b.dataset.voice) }).catch((e) => toast(e.message))));
+    speak(b.dataset.say, { voice: b.dataset.voice, gender: voiceGender(b.dataset.voice), country: b.dataset.country }).catch((e) => toast(e.message))));
 }
 
 // ───────────────────────── settings ─────────────────────────
@@ -1131,6 +1148,7 @@ async function viewSettings() {
   const opt = (v, label, cur) => `<option value="${v}" ${cur === v ? "selected" : ""}>${label}</option>`;
   render(`
     <h1>Ajustes</h1>
+    <section class="panel" id="calls"></section>
     <section class="panel">
       <h2>Practice</h2>
       <label class="field">Hear my line before I say it (round 1)
@@ -1178,6 +1196,7 @@ async function viewSettings() {
     <p class="muted small">Everything you do is kept in this browser. Recordings are sent to the speech checker and not stored.</p>
   `);
   bindToggles();
+  renderCallsPanel();
   app.querySelectorAll("[data-sel]").forEach((el) => el.addEventListener("change", () => S.setSetting(el.dataset.sel, el.value)));
   app.querySelectorAll("[data-text]").forEach((el) => el.addEventListener("change", () => { S.setSetting(el.dataset.text, el.value.trim()); health(true).then(showHealth); }));
   const fillVoices = () => {
@@ -1203,6 +1222,189 @@ function showHealth(h) {
     : `⚪ Speech checker offline${h.error ? ` (${esc(h.error)})` : ""}. You can still practice: record yourself and compare with the model by ear.`;
 }
 
+// ───────────────────────── calls ─────────────────────────
+// A character "calls": a notification (sw.js), then this ringing screen, then a skit played hands-free.
+
+const callerOf = (skit) => {
+  const c = skit.cast[skit.lines.find((l) => skit.cast[l.who]).who];
+  return { ...c, name: callerName(c, skit.country) };
+};
+
+/** The next skits for the server to call with: fresh ones first, as "Practicar" would pick them. */
+function callQueue(n = 12) {
+  const c = country();
+  let pool = skitsFor(c, currentLevel(c));
+  if (!pool.length) pool = skitsFor("mx", 1);
+  const out = [];
+  let after = null, lastType = S.settings().lastType;
+  while (pool.length && out.length < n) {
+    const s = pickNext(pool, (id) => S.skitProgress(id), { after, lastType });
+    pool = pool.filter((x) => x !== s);
+    after = s.id; lastType = s.type;
+    out.push({ skit: s.id, name: callerOf(s).name, title: s.title, flag: COUNTRIES[s.country].flag });
+  }
+  return out;
+}
+
+/** The skit as a phone call: you pick up the way people do there, they say hello, and goodbye at the end. */
+function asCall(skit) {
+  const d = dialect(skit.country).phone;
+  const caller = callerOf(skit);
+  const say = (es, en) => ({ who: "caller", es: es.replace("{name}", caller.name), en });
+  const answer = { who: "me", es: d.answer, en: `Hello? (answering the phone in ${PLACE[skit.country]})`, answer: true };
+  const ready = skit.lines[0].who === "me" ? [] : [{ who: "me", es: "Sí, claro. Vamos.", en: "Yes, of course. Let’s go." }];
+  return { ...skit, cast: { ...skit.cast, caller }, lines: [answer, say(d.hi, `Hi, it’s ${caller.name}. Do you have a little while to practice?`), ...ready,
+    { who: "scene", es: `${skit.title}: ${skit.scene}` }, ...skit.lines, say(d.bye, "Very good! I’ll call you later. Bye!")] };
+}
+
+let ringing = null;
+function stopRinging() {
+  clearInterval(ringing);
+  ringing = null;
+  if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(0);
+}
+
+function viewCall(id) {
+  const skit = skitById(id) ?? nextSkit();
+  const who = callerOf(skit);
+  const calls = Calls.config();
+  Calls.clearNotification();
+  render(`
+    <section class="call" aria-label="Incoming call">
+      <p class="call-kind">📞 Skit Spanish</p>
+      <div class="call-face" aria-hidden="true"><span>${esc(who.name.replace(/^(Don|Doña|Seño|Señor|Señora|Doctor|Doctora|Profe)\s+/i, "")[0])}</span><i>${COUNTRIES[skit.country].flag}</i></div>
+      <h1>${esc(who.name)}</h1>
+      <p class="call-sub">te está llamando…</p>
+      <p class="call-about"><b>${esc(skit.title)}</b> · ${esc(skit.en)}</p>
+      <div class="call-btns">
+        <button type="button" class="call-btn no" data-call="no" data-own-sound><span aria-hidden="true">📵</span>Ahora no</button>
+        ${calls.on ? `<button type="button" class="call-btn wait" data-call="later"><span aria-hidden="true">⏰</span>En 10 min</button>` : ""}
+        <button type="button" class="call-btn yes" data-call="yes" data-own-sound><span aria-hidden="true">📞</span>Contestar</button>
+      </div>
+      <p class="call-tip small">Pick up and say <b>${esc(dialect(skit.country).phone.answer)}</b> That’s how people answer in ${esc(PLACE[skit.country])}.</p>
+    </section>`);
+  document.body.classList.add("in-skit");
+  const ring = () => { sfx.ring(); if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.([400, 200, 400]); };
+  ring();
+  ringing = setInterval(ring, 2600);
+  setTimeout(() => { if (app.querySelector(".call")) { clearInterval(ringing); } }, 45000);
+  const played = asCall(skit);
+  prefetch(played.lines.filter((l) => played.cast[l.who]).slice(0, 3).map((l) => [l.es, played.cast[l.who].voice]));
+  app.querySelector("[data-call=yes]").addEventListener("click", () => {
+    stopRinging();
+    startSkit(skit, nextRound(S.skitProgress(skit.id).rounds ?? 0), true);
+  });
+  app.querySelector("[data-call=no]").addEventListener("click", () => { stopRinging(); sfx.hangup(); location.hash = "#/"; });
+  app.querySelector("[data-call=later]")?.addEventListener("click", async () => {
+    stopRinging();
+    try { await Calls.later(); toast(`${who.name} will call back in 10 minutes ✓`); } catch (e) { toast(e.message, 4000); }
+    location.hash = "#/";
+  });
+}
+
+/** A push arrived, or its notification was tapped, while the app is open. */
+function onCallMessage(d) {
+  if (!d?.skit || (d.type !== "call" && d.type !== "answer")) return;
+  if (P && d.type === "call") return; // busy in a skit: the notification is enough
+  const to = `#/llamada/${d.skit}`;
+  if (location.hash === to) { if (!P && !app.querySelector(".call")) route(); } else location.hash = to;
+}
+
+const hourName = (h) => new Date(2000, 0, 1, h % 24).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+function renderCallsPanel() {
+  const box = document.getElementById("calls");
+  if (!box) return;
+  const c = Calls.config();
+  const can = Calls.support();
+  const hours = (a, b, cur) => Array.from({ length: b - a + 1 }, (_, i) => a + i).map((h) => `<option value="${h}" ${h === cur ? "selected" : ""}>${h === 24 ? "midnight" : hourName(h)}</option>`).join("");
+  const head = `<h2>📞 Llamadas <small>they call you</small></h2>
+    <p class="small">The people in the skits call you during the day. Pick up, say hello, and go through a skit with them.</p>`;
+  if (can === "install") {
+    const code = S.cloud().code;
+    box.innerHTML = `${head}<div class="note"><b>On iPhone and iPad, add the app to your home screen first:</b>
+      <ol class="small"><li>In Safari, tap the <b>Share</b> button.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Open <b>Skit Spanish</b> from the home screen and come back to this page.</li></ol>
+      <p class="small">The home-screen app keeps its own progress. ${code ? `To bring yours along, type your save code there: <b class="code">${esc(code)}</b>` : "Do this before you start practicing, or bring your progress with a save code."}</p>
+      <p class="muted small">Needs iOS 16.4 or newer.</p></div>`;
+    return;
+  }
+  if (can === "none") {
+    box.innerHTML = `${head}<p class="note small">This browser can’t receive calls. Try Chrome, Edge, Firefox or Safari in a normal window.</p>`;
+    return;
+  }
+  box.innerHTML = `${head}
+    ${can === "blocked" ? `<p class="note warn small">⚠️ Notifications are blocked for this app. Allow them in your browser or phone settings, then reload this page.</p>` : ""}
+    <label class="field"><span>Calls a day: <b class="calls-n" id="calls-n">${c.n}</b></span>
+      <input type="range" id="calls-range" min="1" max="${Calls.MAX_CALLS}" step="1" value="${c.n}" aria-describedby="calls-n"></label>
+    <div class="row hours"><label class="field">Not before <select id="calls-from">${hours(5, 21, c.from)}</select></label>
+      <label class="field">Not after <select id="calls-to">${hours(8, 24, c.to)}</select></label></div>
+    <div class="row">
+      ${c.on ? `<button type="button" class="btn small primary" id="calls-try">📞 Call me now</button><button type="button" class="btn small" id="calls-off">Turn calls off</button>`
+      : `<button type="button" class="btn primary" id="calls-on" ${can === "blocked" ? "disabled" : ""}>📞 Turn calls on</button>`}
+    </div>
+    <p class="muted small" id="calls-next" role="status">${c.on ? "…" : "They ring as a notification, at surprise times spread over the day."}</p>`;
+  const $ = (id) => document.getElementById(id);
+  const say = (t) => { const el = $("calls-next"); if (el) el.textContent = t; };
+  const nextText = (r) => (r.next ? `✓ On. Next call around ${new Date(r.next).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}.` : "");
+  const read = () => ({ n: +$("calls-range").value, from: +$("calls-from").value, to: +$("calls-to").value });
+  const apply = async (first) => {
+    const v = read();
+    if (v.to - v.from < 2) return say("Choose at least two hours between the first and the last call.");
+    say("Saving…");
+    try {
+      const r = await Calls.turnOn(v, callQueue());
+      if (first) { renderCallsPanel(); toast(`They’ll call you ${v.n === 1 ? "once" : `${v.n} times`} a day ✓`); } else say(nextText(r));
+    } catch (e) { say(e.message); }
+  };
+  $("calls-range").addEventListener("input", () => { $("calls-n").textContent = $("calls-range").value; });
+  for (const id of ["calls-range", "calls-from", "calls-to"]) $(id).addEventListener("change", () => { if (Calls.config().on) apply(false); });
+  $("calls-on")?.addEventListener("click", () => apply(true));
+  $("calls-off")?.addEventListener("click", async () => { await Calls.turnOff().catch(() => {}); renderCallsPanel(); toast("Calls are off"); });
+  $("calls-try")?.addEventListener("click", async () => {
+    try { await Calls.ringNow(); say("Calling you in about 10 seconds. Lock your phone or switch apps to see how it looks."); }
+    catch (e) { say(e.status === 404 ? "Calls had stopped on this device. Turn them off and on again." : e.message); }
+  });
+  if (c.on) Calls.status().then((r) => {
+    if (r.on) return say(nextText(r));
+    say("Calls had stopped on this device. Setting them up again…");
+    return apply(false);
+  }).catch(() => say("Couldn’t reach the server to check your next call."));
+}
+
+// ───────────────────────── how they talk (dialects) ─────────────────────────
+
+const PLACE = { mx: "Mexico", es: "Spain", co: "Colombia", ar: "Argentina", pe: "Peru", cl: "Chile", pr: "Puerto Rico and the Caribbean" };
+const GUIDE_VOICE = { mx: "estrella", es: "carina", co: "celeste" };
+
+/** One thing about the local dialect before each skit (a different one each day). */
+function tipHtml(skit) {
+  const D = dialect(skit.country);
+  const p = dailyOrder(D.points, localDay(), skit.id)[0];
+  return `<p class="how dialect-tip">${KINDS[p.kind].icon} <span><b>${esc(p.t)}.</b> <span class="light">${esc(p.d)}</span> <a href="#/acento/${skit.country}">More about ${esc(PLACE[skit.country])}</a></span></p>`;
+}
+
+function viewDialect(c) {
+  if (!DIALECTS[c]) c = country();
+  const D = DIALECTS[c], voice = GUIDE_VOICE[c] ?? "selena";
+  const say = (es) => `<button type="button" class="chip" data-say="${esc(es)}">👂 ${esc(es)}</button>`;
+  render(`
+    <a href="#/" class="back">← Skits</a>
+    <h1>${COUNTRIES[c].flag} How people talk in ${esc(PLACE[c])}</h1>
+    <p class="lede">${esc(D.talk)}</p>
+    <nav class="flags" aria-label="Countries">${Object.entries(COUNTRIES).map(([k, v]) => `<a href="#/acento/${k}" class="${k === c ? "on" : ""}" ${k === c ? 'aria-current="page"' : ""} aria-label="${esc(v.name)}">${v.flag}</a>`).join("")}</nav>
+    ${Object.entries(KINDS).map(([k, K]) => `<h2>${K.icon} ${K.name}</h2>
+      <div class="points">${D.points.filter((p) => p.kind === k).map((p) => `<section class="point"><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>${say(p.es)}<p class="muted small">${esc(p.en)}</p></section>`).join("")}</div>`).join("")}
+    <h2>📖 Everyday words</h2>
+    <table class="skit-table words-table"><thead><tr><th scope="col">Here</th><th scope="col">Means</th><th scope="col">Elsewhere</th></tr></thead>
+      <tbody>${D.words.map(([w, en, other]) => `<tr><td><button type="button" class="linkish" data-say="${esc(w)}">${esc(w)}</button></td><td>${esc(en)}</td><td class="muted">${esc(other)}</td></tr>`).join("")}</tbody></table>
+    ${D.native === "full" ? "" : `<p class="note small">🔈 ${D.native === "part"
+      ? `The women’s voice here is really Colombian. The other voices are neutral Latin American`
+      : `There’s no AI voice from ${esc(PLACE[c])} yet, so the app uses a neutral Latin American one, unless your device has a good ${D.locale} voice`}. The words and grammar are the real thing.</p>`}
+    <p><a class="btn primary" href="#/" data-go>▶ Practice ${COUNTRIES[c].flag} ${esc(COUNTRIES[c].name)}</a></p>`);
+  app.querySelectorAll("[data-say]").forEach((b) => b.addEventListener("click", () => speak(b.dataset.say.replace(/ \/ /g, ", "), { voice, gender: "f", country: c, rate: 0.95 }).catch((e) => toast(e.message))));
+  app.querySelector("[data-go]").addEventListener("click", () => { S.setSetting("country", c); });
+}
+
 // ───────────────────────── boot ─────────────────────────
 
 document.addEventListener("keydown", (e) => {
@@ -1218,6 +1420,7 @@ document.addEventListener("click", (e) => {
 });
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+navigator.serviceWorker?.addEventListener("message", (e) => onCallMessage(e.data));
 // A link to the page you're already on (like ✕ in a skit) re-opens it; the browser alone wouldn't.
 document.addEventListener("click", (e) => {
   const a = e.target.closest?.('a[href^="#"]');
@@ -1232,3 +1435,4 @@ onStatus(() => {
   if (el) el.textContent = syncLine(c.savedAt ? relativeDay(localDay(new Date(c.savedAt))) : null);
 });
 route();
+Calls.refresh(callQueue());

@@ -18,11 +18,11 @@ export async function health(force = false) {
 }
 
 /**
- * Send a WAV blob to Whisper. Returns { text, words?, scores? }.
- * candidates (optional): words to score by forced choice (self-hosted backend only).
+ * Send a WAV blob to Whisper. Returns { text, words? }.
+ * country (optional): whose spellings to expect (tenés, cachai, vosotros…).
  */
-export async function transcribe(wav, candidates = []) {
-  const q = candidates.length ? `?candidates=${encodeURIComponent(candidates.join(","))}` : "";
+export async function transcribe(wav, country = "") {
+  const q = country ? `?country=${encodeURIComponent(country)}` : "";
   const r = await fetch(`api/transcribe${q}`, {
     method: "POST",
     headers: { "content-type": "audio/wav", ...headers() },
@@ -36,7 +36,7 @@ export async function transcribe(wav, candidates = []) {
 /** Fetch server TTS audio as a Blob (or throw). */
 export async function serverTts(text, voice) {
   // TTS audio is cached for a month; bump v when the server's voice output changes.
-  const q = new URLSearchParams({ text, voice: voice || "", v: "1" });
+  const q = new URLSearchParams({ text, voice: voice || "", v: "2" });
   const r = await fetch(`api/tts?${q}`, { headers: headers() });
   if (!r.ok) throw new Error(`TTS ${r.status}`);
   return r.blob();

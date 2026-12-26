@@ -1,3 +1,9 @@
+import { ES } from "./skits/es.js";
+import { CO } from "./skits/co.js";
+import { AR } from "./skits/ar.js";
+import { PE } from "./skits/pe.js";
+import { CL } from "./skits/cl.js";
+import { PR } from "./skits/pr.js";
 import { MX1 } from "./skits/mx1.js";
 import { MX2 } from "./skits/mx2.js";
 import { MX3 } from "./skits/mx3.js";
@@ -29,6 +35,7 @@ import { MXV4 } from "./skits/mx-vida4.js";
 
 export const COUNTRIES = {
   mx: { flag: "🇲🇽", name: "México" },
+  es: { flag: "🇪🇸", name: "España" },
   co: { flag: "🇨🇴", name: "Colombia" },
   ar: { flag: "🇦🇷", name: "Argentina" },
   pe: { flag: "🇵🇪", name: "Perú" },
@@ -36,7 +43,7 @@ export const COUNTRIES = {
   pr: { flag: "🇵🇷", name: "Puerto Rico y el Caribe" },
 };
 
-// Six areas of everyday life in Mexico. Every level has at least three of each.
+// Six areas of everyday life. In Mexico every level has at least three of each, elsewhere at least one.
 export const TYPES = {
   casa: { icon: "🏠", name: "Casa", en: "Home & chores" },
   trabajo: { icon: "💼", name: "Trabajo", en: "Work" },
@@ -524,7 +531,7 @@ const CLASSIC = [
   },
 ];
 
-export const SKITS = [...CLASSIC, ...MX1, ...MX2, ...MX3, ...MX4, ...MXV1, ...MXV2, ...MXV3, ...MXV4];
+export const SKITS = [...CLASSIC, ...MX1, ...MX2, ...MX3, ...MX4, ...MXV1, ...MXV2, ...MXV3, ...MXV4, ...ES, ...CO, ...AR, ...PE, ...CL, ...PR];
 
 export const skitById = (id) => SKITS.find((s) => s.id === id);
 /** A country's skits in one level. */

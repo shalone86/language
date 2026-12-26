@@ -36,6 +36,8 @@ export const sfx = {
   toggle: () => { tone(500, { dur: 0.04, type: "square", vol: 0.04 }); tone(700, { at: 0.04, dur: 0.04, type: "square", vol: 0.04 }); },
   right: () => { tone(660, { dur: 0.1 }); tone(990, { at: 0.09, dur: 0.18 }); },
   oops: () => tone(220, { dur: 0.22, type: "triangle", vol: 0.14, slide: 0.8 }),
+  ring: () => [0, 0.5].forEach((at) => { for (let i = 0; i < 6; i++) tone(i % 2 ? 1175 : 988, { at: at + i * 0.06, dur: 0.07, type: "triangle", vol: 0.16 }); }), // a phone ringing, twice
+  hangup: () => [0, 0.25].forEach((at) => tone(425, { at, dur: 0.18, vol: 0.1 })),
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, { at: i * 0.11, dur: 0.22, type: "triangle", vol: 0.16 })),
 };
 

@@ -36,7 +36,7 @@ export function phrasesIn(text, skit) {
 /** The voice used for "your" model lines: a voice from the same region not used by the cast. */
 export function meVoice(skit) {
   const used = new Set(Object.values(skit.cast).map((c) => c.voice));
-  const pool = skit.country === "mx" ? ["javier", "estrella", "sirio"] : skit.country === "co" ? ["celeste", "aquila", "selena"] : ["aquila", "selena"];
+  const pool = { mx: ["javier", "estrella", "sirio"], es: ["alvaro", "carina", "nestor", "diana"], co: ["celeste", "aquila", "selena"] }[skit.country] ?? ["aquila", "selena"];
   return pool.find((v) => !used.has(v)) ?? pool[0];
 }
 
