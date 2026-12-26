@@ -42,14 +42,16 @@ async function api(path, method = "GET", body) {
   return out;
 }
 
+const within = (seconds, promise, message) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error(message)), seconds * 1000))]);
+
 async function subscription(create) {
   // "ready" never settles if the service worker couldn't install, so don't wait forever.
-  const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error("The app isn’t ready for calls yet. Reload the page and try again.")), 10000))]);
+  const reg = await within(10, navigator.serviceWorker.ready, "The app isn’t ready for calls yet. Reload the page and try again.");
   const { key } = await api("key");
   let sub = await reg.pushManager.getSubscription();
   // A subscription made with an older key can't be used any more.
   if (sub?.options?.applicationServerKey && String(new Uint8Array(sub.options.applicationServerKey)) !== String(keyBytes(key))) { await sub.unsubscribe(); sub = null; }
-  if (!sub && create) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) });
+  if (!sub && create) sub = await within(20, reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) }), "Your phone’s notification service didn’t answer. Check your connection (some Wi-Fi blocks it) and try again.");
   return sub;
 }
 
