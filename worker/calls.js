@@ -17,6 +17,7 @@ import { sendPush } from "./push.js";
 export const MAX_CALLS = 10;
 const SUBJECT = "https://hablar.shalonely.com"; // push services want a contact; the site itself
 const QUIET_AFTER_DAYS = 45; // nobody has opened the app for this long: stop calling
+const GONE_LIMIT = 3; // this many "no such device" answers in a row: stop calling
 const ID_RE = /^[A-Za-z0-9_-]{22,64}$/;
 // Only real push services, so this can't be used to send requests to other sites.
 const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^jmt17\.google\.com$/ /* Chrome’s test builds */, /\.push\.services\.mozilla\.com$/, /\.push\.apple\.com$/, /\.notify\.windows\.com$/];
@@ -155,7 +156,12 @@ export class Caller {
       ...(due ? { rang: cfg.next, next: nextCall(Math.max(now, cfg.next), cfg) } : {}),
     });
     const status = await this.push(cfg, { type: "call", id: cfg.id, ...who, at: now });
-    if (status === 404 || status === 410) await this.forget(); // app removed or notifications turned off
+    const gone = status === 404 || status === 410 ? (cfg.gone ?? 0) + 1 : 0;
+    if (gone >= GONE_LIMIT) return this.forget(); // app removed or notifications turned off
+    if (gone === (cfg.gone ?? 0)) return;
+    // A device that signed up moments ago can look "gone" for a little while: try the same call again.
+    const saved = await this.store.get("cfg");
+    if (saved) await this.save({ ...saved, gone, extra: gone ? { at: now + 60e3, again: true } : saved.extra });
   }
 
   async push(cfg, payload) {

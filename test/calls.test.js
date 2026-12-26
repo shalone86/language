@@ -152,7 +152,7 @@ test("calls stop when turned off, when the app is removed, or after 45 days unop
 
   await s.call("PUT", ID, good);
   s.reply = 410;
-  await s.tick();
+  for (let i = 0; i < 3; i++) await s.tick();
   assert.equal((await s.call("GET", ID)).on, false);
 
   s.reply = 201;
@@ -186,4 +186,19 @@ test("the daily voice allowance runs out and starts fresh the next day", async (
   assert.equal(await c.spend(40, 100), true);
   s.wait(864e5);
   assert.equal(await c.spend(60, 100), true);
+});
+
+test("a brand-new device that looks gone for a moment gets the same call a minute later", async (t) => {
+  const s = setup(t);
+  await s.call("PUT", ID, good);
+  await s.call("POST", `${ID}/ring`);
+  s.reply = 410;
+  await s.tick();
+  const before = Date.now();
+  s.reply = 201;
+  await s.tick();
+  assert.equal(Date.now() - before, 60e3);
+  assert.equal(s.pushes[1].skit, s.pushes[0].skit);
+  assert.equal((await s.call("GET", ID)).on, true);
+  assert.equal(s.m.get("cfg").gone, 0);
 });
