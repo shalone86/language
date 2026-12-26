@@ -1350,7 +1350,7 @@ function renderCallsPanel() {
   const apply = async (first) => {
     const v = read();
     if (v.to - v.from < 2) return say("Choose at least two hours between the first and the last call.");
-    say("Saving…");
+    say(first ? "Setting up… the first time can take up to a minute." : "Saving…");
     try {
       const r = await Calls.turnOn(v, callQueue());
       if (first) { renderCallsPanel(); toast(`They’ll call you ${v.n === 1 ? "once" : `${v.n} times`} a day ✓`); } else say(nextText(r));

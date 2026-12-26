@@ -82,7 +82,7 @@ test("settings are checked: 1–10 calls, sensible hours, real push services onl
   for (const bad of [{ n: 0 }, { n: 11 }, { n: 2.5 }, { from: 20, to: 21 }, { tz: "Nowhere/Land" }, { tz: undefined }, { queue: [] },
     { sub: { ...sub, endpoint: "https://evil.example/x" } }, { sub: { ...sub, endpoint: "http://fcm.googleapis.com/x" } }, { sub: { ...sub, endpoint: "https://fcm.googleapis.com.evil.example/x" } }])
     assert.equal(typeof cleanConfig({ ...good, ...bad }), "string", JSON.stringify(bad));
-  for (const ok of ["https://web.push.apple.com/Qx", "https://updates.push.services.mozilla.com/wpush/v2/x", "https://wns2-bl2p.notify.windows.com/w/?token=x"])
+  for (const ok of ["https://jmt17.google.com/fcm/send/x", "https://web.push.apple.com/Qx", "https://updates.push.services.mozilla.com/wpush/v2/x", "https://wns2-bl2p.notify.windows.com/w/?token=x"])
     assert.equal(typeof cleanConfig({ ...good, sub: { ...sub, endpoint: ok } }), "object", ok);
 });
 

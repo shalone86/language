@@ -19,7 +19,7 @@ const SUBJECT = "https://hablar.shalonely.com"; // push services want a contact;
 const QUIET_AFTER_DAYS = 45; // nobody has opened the app for this long: stop calling
 const ID_RE = /^[A-Za-z0-9_-]{22,64}$/;
 // Only real push services, so this can't be used to send requests to other sites.
-const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /\.push\.services\.mozilla\.com$/, /\.push\.apple\.com$/, /\.notify\.windows\.com$/];
+const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^jmt17\.google\.com$/ /* Chrome’s test builds */, /\.push\.services\.mozilla\.com$/, /\.push\.apple\.com$/, /\.notify\.windows\.com$/];
 
 const clip = (s, n) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 const int = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : null);

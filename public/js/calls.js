@@ -51,7 +51,7 @@ async function subscription(create) {
   let sub = await reg.pushManager.getSubscription();
   // A subscription made with an older key can't be used any more.
   if (sub?.options?.applicationServerKey && String(new Uint8Array(sub.options.applicationServerKey)) !== String(keyBytes(key))) { await sub.unsubscribe(); sub = null; }
-  if (!sub && create) sub = await within(20, reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) }), "Your phone’s notification service didn’t answer. Check your connection (some Wi-Fi blocks it) and try again.");
+  if (!sub && create) sub = await within(60, reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) }), "Your phone’s notification service didn’t answer. Check your connection (some Wi-Fi blocks it) and try again.");
   return sub;
 }
 
