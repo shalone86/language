@@ -7,6 +7,11 @@
   "ai": { "binding": "AI" },
   // Results saved under a save code, only for people who ask for one.
   "kv_namespaces": [{ "binding": "PROGRESS", "id": "5eb79ba8821b4ee8aec214e42538d3b9" }],
+  // Calls (../worker/calls.js): one small object per device, with an alarm for the next call.
+  "durable_objects": { "bindings": [{ "name": "CALLS", "class_name": "Caller" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Caller"] }],
+  // Public half of the push key. The private half is the secret VAPID_PRIVATE.
+  "vars": { "SITE": "https://know.shalonely.com", "VAPID_PUBLIC": "BGjhdknopLb92pM7aSNul7nIl7g6kt1oZf8VtDPQu7qPEzNyvo6JwU_P9qXHC4BcOyjY6rPzNmQ51qR1H1sHwcU" },
   "observability": { "enabled": true },
   "workers_dev": true,
   "routes": [{ "pattern": "know.shalonely.com", "custom_domain": true }]

@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { TESTS, ANSWERS } from "../public/js/data/tests.js";
 import { scoreTest, band, headline, moments, momentLine, change, needsCare } from "../public/js/score.js";
 import { AREAS, TILES, buildPuzzles, scorePuzzles, strengths } from "../public/js/puzzles.js";
+import { CHECKINS, FEELINGS, FOLLOW_UP } from "../public/js/data/checkins.js";
 import { mergeResults } from "../public/js/store.js";
 import worker from "../worker/index.js";
 
@@ -48,7 +49,9 @@ test("results: bands, headlines, everyday moments and changes", () => {
   assert.match(momentLine(t, { people: 90 }, { low: 2, high: 1 }), /2 of 3 .* other way/);
   assert.match(change(t.scales.people, 50, 60), /about the same/);
   assert.match(change(t.scales.people, 50, 30), /time alone/);
-  assert.ok(needsCare("optimist", { worry: 80, outlook: 60 }) && !needsCare("optimist", { worry: 60, outlook: 60 }) && !needsCare("loner", {}));
+  const by = (id) => TESTS.find((x) => x.id === id);
+  assert.ok(needsCare(by("optimist"), { worry: 80, outlook: 60 }) && !needsCare(by("optimist"), { worry: 60, outlook: 60 }) && !needsCare(by("loner"), {}));
+  assert.ok(needsCare(by("stress"), { pressure: 80 }) && !needsCare(by("stress"), { pressure: 50, temper: 90 }));
 });
 
 test("puzzles: 2,000 runs all have 16 fair puzzles with one right answer", () => {
@@ -109,5 +112,17 @@ test("save codes: make, read, replace, delete; a deleted code can't come back", 
 test("offline: every file the service worker lists exists, and every script is listed", () => {
   const sw = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8"), files = [...sw.match(/ASSETS = \[([\s\S]*?)\]/)[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
   for (const f of files) assert.ok(existsSync(new URL(`../public/${f === "./" ? "index.html" : f}`, import.meta.url)), f);
-  for (const f of ["app", "api", "puzzles", "score", "sound", "store", "sync", "tts", "data/tests"]) assert.ok(files.includes(`js/${f}.js`), f);
+  for (const f of ["app", "api", "puzzles", "score", "sound", "store", "sync", "tts", "calls", "callui", "data/tests", "data/tests2", "data/checkins"]) assert.ok(files.includes(`js/${f}.js`), f);
+});
+
+test("check-ins: enough for a day of calls, each complete and about a real test", () => {
+  assert.ok(CHECKINS.length >= 12);
+  assert.equal(new Set(CHECKINS.map((c) => c.id)).size, CHECKINS.length);
+  for (const c of CHECKINS) {
+    assert.match(c.id, /^[\w-]+$/);
+    assert.ok(!c.test || TESTS.some((t) => t.id === c.test), c.id);
+    assert.ok(c.options.length >= 2 && c.bye && c.title.length <= 80 && c.emoji.length <= 8, c.id);
+  }
+  for (const o of [...CHECKINS.flatMap((c) => c.options), ...FEELINGS, ...FOLLOW_UP]) assert.ok(o.length === 2 && o[1].length > 10);
+  for (const t of TESTS) assert.ok(CHECKINS.filter((c) => c.test === t.id).length >= 3, t.id);
 });

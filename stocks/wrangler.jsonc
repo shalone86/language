@@ -7,6 +7,11 @@
   "ai": { "binding": "AI" },
   // Progress saved under a save code, so it survives a phone that clears browser data.
   "kv_namespaces": [{ "binding": "PROGRESS", "id": "c5bd68ca7f0040fd81640bdd1e493d97" }],
+  // Calls (../worker/calls.js): one small object per device, with an alarm for the next call.
+  "durable_objects": { "bindings": [{ "name": "CALLS", "class_name": "Caller" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Caller"] }],
+  // Public half of the push key. The private half is the secret VAPID_PRIVATE.
+  "vars": { "SITE": "https://stocks.shalonely.com", "VAPID_PUBLIC": "BJa3YpX-Rk-Yjyyq_BJZZIk5UaDDJQClFBTX0TCoVj6kZ9UnMW2wYpdzEYKgqYJFnJ3Wsf9OGXazRXt52U4vBgM" },
   "observability": { "enabled": true },
   "workers_dev": true,
   "routes": [{ "pattern": "stocks.shalonely.com", "custom_domain": true }]

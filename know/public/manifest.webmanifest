@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Know You by Polar World",
   "short_name": "Know You",
-  "description": "Short, friendly tests that teach you about yourself: loner or people person, optimist or worrier, and what your brain is good at.",
+  "description": "Short, friendly tests that teach you about yourself: loner or people person, optimist or worrier, planner or go with the flow, how you handle stress, how you treat people, and what your brain is good at.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

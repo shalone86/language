@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { encrypt, jwk, vapidHeader, unb64u, b64u } from "../worker/push.js";
 import { Caller, calls, cleanConfig, dayPlan, nextCall, wall, atWall, MAX_CALLS } from "../worker/calls.js";
 import worker from "../worker/index.js";
+import stocksWorker from "../stocks/worker/index.js";
+import knowWorker from "../know/worker/index.js";
+import { readFileSync } from "node:fs";
 
 // ── encryption: the worked example in RFC 8291, appendix A ──
 const RFC = {
@@ -93,7 +96,7 @@ function setup(t, start = "2026-06-01T12:00:00Z") {
   t.mock.method(Date, "now", () => now);
   t.mock.method(globalThis, "fetch", async (url, o) => { sent.push({ url, ...o, at: now }); return new Response("", { status: reply }); });
   const storage = { get: async (k) => structuredClone(m.get(k)), put: async (k, v) => void m.set(k, structuredClone(v)), deleteAll: async () => m.clear(), setAlarm: async (x) => { alarm = x; }, deleteAlarm: async () => { alarm = null; } };
-  const env = { VAPID_PUBLIC: RFC.asPub, VAPID_PRIVATE: RFC.asPriv };
+  const env = { VAPID_PUBLIC: RFC.asPub, VAPID_PRIVATE: RFC.asPriv, SITE: "https://x.example" };
   const caller = new Caller({ storage }, env);
   const pushes = [];
   const push = caller.push.bind(caller);
@@ -201,4 +204,24 @@ test("a brand-new device that looks gone for a moment gets the same call a minut
   assert.equal(s.pushes[1].skit, s.pushes[0].skit);
   assert.equal((await s.call("GET", ID)).on, true);
   assert.equal(s.m.get("cfg").gone, 0);
+});
+
+test("Skit Stocks and Know You answer calls with the same engine, and their shared files match", async (t) => {
+  const s = setup(t);
+  for (const w of [stocksWorker, knowWorker]) {
+    const call = async (method, path, body) => (await w.fetch(new Request(`https://x/api/calls/${path}`, { method, body }), { ...s.env, APP_PASSCODE: "" }, {})).json();
+    assert.equal((await call("GET", "key")).key, RFC.asPub);
+    assert.equal((await call("PUT", ID, JSON.stringify(good))).on, true);
+    assert.equal((await call("DELETE", ID)).on, false);
+  }
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+  const plain = (t) => t.replace(/^const KEY = .*$/m, "").replace(/^\/\/ Same file as .*\n/m, "");
+  for (const app of ["know", "stocks"]) {
+    assert.equal(plain(read(`${app}/public/js/calls.js`)), plain(read("public/js/calls.js")), app);
+    const sw = read(`${app}/public/sw.js`);
+    for (const f of ["calls", "callui"]) assert.ok(sw.includes(`js/${f}.js`));
+    assert.doesNotMatch(sw, /llamada|llamando|Spanish/);
+    assert.match(read(`${app}/wrangler.jsonc`), new RegExp(`"SITE": "https://${app}.shalonely.com"`));
+  }
+  assert.equal(read("know/public/js/callui.js"), read("stocks/public/js/callui.js"));
 });

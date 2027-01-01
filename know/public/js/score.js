@@ -43,4 +43,4 @@ export function change(scale, before, now) {
 }
 
 /** Offer a kind word about getting support when the answers look heavy. */
-export const needsCare = (id, s) => id === "optimist" && (s.worry >= 75 || s.outlook <= 25);
+export const needsCare = (test, scores) => !!test.care?.(scores);

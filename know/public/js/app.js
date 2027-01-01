@@ -1,11 +1,14 @@
 // Know You by Polar World: short tests, with a bear for a teacher who explains what the answers mean.
 
-import { TESTS, ANSWERS, COMING, testById } from "./data/tests.js";
+import { TESTS, ANSWERS, testById } from "./data/tests.js";
+import { CHECKINS, FEELINGS, FOLLOW_UP, checkinById } from "./data/checkins.js";
 import { scoreTest, band, headline, moments, momentLine, change, needsCare } from "./score.js";
 import { AREAS, TILES, buildPuzzles, scorePuzzles, strengths } from "./puzzles.js";
 import { speak, stop, prefetch, browserVoices } from "./tts.js";
 import { sfx, installClickSounds } from "./sound.js";
 import { startSync, createCode, restore, forget } from "./sync.js";
+import * as Calls from "./calls.js";
+import { ring, panel, listen, stopRinging } from "./callui.js";
 import * as S from "./store.js";
 
 const app = document.getElementById("app");
@@ -41,15 +44,16 @@ const bindHear = () => on("[data-hear]", (b) => say(b.dataset.hear));
 
 const routes = [
   [/^$/, viewHome], [/^test\/(\w+)$/, viewIntro], [/^run\/(\w+)$/, viewRun],
-  [/^result\/(\w+)(?:\/(\d+))?$/, viewResult], [/^me$/, viewMe], [/^settings$/, viewSettings],
+  [/^result\/(\w+)(?:\/(\d+))?$/, viewResult], [/^me$/, viewMe], [/^settings$/, viewSettings], [/^call\/([\w-]+)$/, viewCall],
 ];
 let screen = 0; // goes up on every screen change, so a finished wait knows it's stale
 function route() {
   stop();
+  stopRinging();
   const path = location.hash.replace(/^#\/?/, "");
   for (const [re, fn] of routes) {
     const m = path.match(re);
-    if (!m || (m[1] && !metaOf(m[1]))) continue;
+    if (!m || (m[1] && fn !== viewCall && !metaOf(m[1]))) continue;
     document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === (path || "home")));
     fn(...m.slice(1));
     window.scrollTo(0, 0);
@@ -86,6 +90,7 @@ function viewHome() {
       <p class="eyebrow">Polar World</p>
       <h1>Who are you?</h1>
       <p class="lede">Take a short test. I’ll tell you what your answers say about you, and one thing to try.</p>
+      ${Calls.config().on || Calls.support() === "none" ? "" : `<p><a class="btn small" href="#/settings">📞 Let the bear call you, 1 to 10 times a day</a></p>`}
     </section>
     ${S.storageWorks() ? "" : `<p class="note warn">⚠️ This browser isn’t saving your results (private browsing?). Use a normal window to keep them.</p>`}
     ${run ? `<p class="note resume"><b>${esc(metaOf(run.id)?.title)}</b> is half done. <a class="btn small primary" href="#/run/${run.id}">Keep going</a></p>` : ""}
@@ -97,8 +102,7 @@ function viewHome() {
           <span class="tag">${r ? esc(resultName(t.id, r)) : countOf(t.id)}</span></span>
         </a>`; }).join("")}
     </div>
-    <h2>Coming next</h2>
-    <ul class="coming">${COMING.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`);
+    `);
 }
 
 // ───────────────────────── before a test ─────────────────────────
@@ -307,7 +311,7 @@ function testResult(t, r, before, k) {
       <section class="finish solo"><p class="muted small">Right now, you look like</p><p class="big-emoji" aria-hidden="true">${h.emoji}</p><h1 class="type">${esc(h.name)}</h1><p class="lede">${esc(h.line)}</p>${ALOUD}</section>
       ${keys.map((s) => { const a = t.advice[s][band(r.v[s])]; return `<section class="panel">${meter(t.scales[s], r.v[s])}<p>${esc(a.means)}</p>${facts([["💪 Good for", a.good], ["👀 Watch for", a.watch]])}</section>`; }).join("")}
       <section class="panel try"><h2>Try this week</h2><ul>${tries.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>
-      ${needsCare(t.id, r.v) ? `<p class="note care">💙 Your answers sound heavy. If worry or low days keep getting in the way of your life, talking to a doctor, a counselor or someone you trust really helps. If you ever feel like you can’t go on, call or text <a href="tel:988">988</a> in the US, any time. Somewhere else, call your local emergency number.</p>` : ""}
+      ${needsCare(t, r.v) ? `<p class="note care">💙 Your answers sound heavy. If stress, worry or low days keep getting in the way of your life, talking to a doctor, a counselor or someone you trust really helps. If you ever feel like you can’t go on, call or text <a href="tel:988">988</a> in the US, any time. Somewhere else, call your local emergency number.</p>` : ""}
       ${bearSays([r.m && momentLine(t, r.v, r.m), before && keys.map((s) => change(t.scales[s], before.v[s], r.v[s])).join(" "), "This is how you answered today. It’s a hint about you, and people do change."].filter(Boolean).join(" "))}
       <details class="small muted about"><summary>How does this work?</summary><p>The “how much is this you?” questions come from the International Personality Item Pool, a free set used in psychology research. This is a short version, so it shows which way you lean. It doesn’t compare you with other people or diagnose anything. The “picture this” questions are ours. They’re there to get you thinking and aren’t part of your score.</p></details>`,
   };
@@ -374,10 +378,90 @@ function viewSettings() {
       ${voices.length ? `<label>Device voice <select id="voice"><option value="">Automatic</option>${voices.map((v) => `<option ${v.name === s.browserVoice ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</select></label>` : ""}
       <button type="button" class="btn small" data-hear="Hi! I’m your teacher. Let’s find out who you are.">▶ Try the voice</button>
     </section>
-    <section class="panel"><h2>Your privacy</h2><p>No account, no ads, no tracking. Your results stay on this phone unless you ask for a save code on the <a href="#/me">About me</a> page. You can delete everything there too.</p></section>`);
+    <section class="panel" id="calls"></section>
+    <section class="panel"><h2>Your privacy</h2><p>No account, no ads, no tracking. Your results stay on this phone unless you ask for a save code on the <a href="#/me">About me</a> page. What you tell the bear on a call isn’t saved anywhere. You can delete everything there too.</p></section>`);
+  panel($("#calls"), { app: "Know You", caller: "The bear", code: S.cloud().code, queue: callQueue, toast,
+    blurb: "Your polar bear calls during the day for a two-minute check-in: how you’re doing, and one small thing to think about." });
   app.querySelectorAll("[data-set]").forEach((el) => el.addEventListener("change", () => S.setSetting(el.dataset.set, el.checked)));
   $("#device").addEventListener("change", (e) => S.setSetting("ttsSource", e.target.checked ? "browser" : "auto"));
   $("#voice")?.addEventListener("change", (e) => S.setSetting("browserVoice", e.target.value));
+}
+
+// ───────────────────────── calls ─────────────────────────
+// The bear calls: a notification (sw.js), the ringing screen (callui.js), then a short check-in out loud.
+// The bear talks and you tap. Answers aren't saved; we only remember which check-ins you've had.
+
+const CALLER = "Your polar bear";
+
+/** Check-ins you haven't had yet first (in random order), then the ones from longest ago. */
+function callQueue(n = 12) {
+  const had = S.settings().heard ?? [];
+  const fresh = CHECKINS.filter((x) => !had.includes(x.id)).map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
+  return [...fresh, ...had.map(checkinById).filter(Boolean)].slice(0, n).map((x) => ({ skit: x.id, name: CALLER, title: x.title, flag: x.emoji }));
+}
+
+/** The tip from your latest test, if it's had a day to sink in and we haven't asked today. */
+function followUp() {
+  const t = TESTS.filter((x) => latest(x.id)).sort((a, b) => latest(b.id).at - latest(a.id).at)[0];
+  const today = new Date().toDateString();
+  if (!t || Date.now() - latest(t.id).at < 20 * 3600e3 || S.settings().asked === today) return null;
+  const { tries } = t.advice[t.main][band(latest(t.id).v[t.main])];
+  return { text: `Last time I gave you something to try: ${tries[(S.results(t.id).length - 1) % tries.length]} How did it go?`, options: FOLLOW_UP, asked: today };
+}
+
+function viewCall(id) {
+  const c = checkinById(id) ?? checkinById(callQueue(1)[0].skit);
+  render("");
+  ring(app, { kind: "Know You", face: BEAR, badge: c.emoji, name: CALLER, about: c.title, tip: "A two-minute check-in. The bear talks, you tap your answer." }, {
+    onYes: () => checkin(c), onEnd: () => { location.hash = "#/"; }, toast,
+  });
+  prefetch([[HELLO, VOICE.voice], [c.q, VOICE.voice]]);
+}
+
+const HELLO = "Hi, it’s your bear! Got two minutes? First things first: how are you right now?";
+
+async function checkin(c) {
+  const more = followUp();
+  const steps = [{ text: HELLO, options: FEELINGS, feeling: true }, ...(more ? [more] : []), { text: c.q, options: c.options }];
+  prefetch(steps.flatMap((s) => s.options.map((o) => [o[1], VOICE.voice])).concat([[c.bye, VOICE.voice]]));
+  for (const [i, s] of steps.entries()) if (!(await callStep(c, s, i, steps.length))) return; // left the screen
+  if (more) S.setSetting("asked", more.asked);
+  S.setSetting("heard", [...(S.settings().heard ?? []).filter((x) => x !== c.id), c.id]);
+  const t = c.test && !latest(c.test) ? testById(c.test) : null;
+  render(`<section class="run on-call"><p class="eyebrow">📞 ${esc(c.title)}</p>${bearSays(c.bye)}
+    <div class="row center"><button type="button" class="btn primary big" id="bye">👋 Bye!</button></div>
+    ${t ? `<p class="note">Want to know more? Try <a href="#/test/${t.id}"><b>${esc(t.title)}</b></a></p>` : ""}</section>`);
+  on("#bye", () => { stop(); sfx.hangup(); location.hash = "#/"; });
+  say(c.bye);
+}
+
+/** One question on the call. Resolves true when it's time for the next one. */
+function callStep(c, s, i, n) {
+  return new Promise((done) => {
+    render(`<section class="run on-call">
+      <div class="run-head"><a class="back" href="#/" aria-label="Hang up">📵</a><div class="bar" aria-hidden="true"><i style="width:${(i / n) * 100}%"></i></div></div>
+      <p class="eyebrow">📞 ${esc(c.title)}</p>
+      ${bearSays(s.text)}
+      <div class="choices">${s.options.map((o, k) => `<button type="button" class="choice" data-k="${k}">${esc(o[0])}</button>`).join("")}</div>
+      <div id="after" aria-live="polite"></div></section>`);
+    window.scrollTo(0, 0);
+    const me = screen;
+    say(s.text);
+    on(".choice", async (b) => {
+      const k = +b.dataset.k, reply = s.options[k][1], low = s.feeling && k === s.options.length - 1;
+      sfx.select();
+      app.querySelectorAll(".choice").forEach((x) => { x.disabled = true; });
+      b.classList.add("picked");
+      $("#after").innerHTML = `${bearSays(reply)}${low ? `<p class="note care">💙 If you ever feel like you can’t go on, call or text <a href="tel:988">988</a> in the US, any time. Somewhere else, call your local emergency number.</p>` : ""}<button type="button" class="btn primary big" id="next">Next</button>`;
+      let gone = false;
+      const next = () => { if (gone || me !== screen) return; gone = true; stop(); done(true); };
+      on("#next", next);
+      $("#next").scrollIntoView({ block: "nearest" });
+      // Like a real call, it moves on by itself after the bear has spoken, except when someone's low.
+      const spoke = await speak(reply, VOICE).then(() => true, () => false);
+      if (spoke && !low) { await sleep(900); next(); }
+    });
+  });
 }
 
 // ───────────────────────── start ─────────────────────────
@@ -386,4 +470,6 @@ installClickSounds("[data-own-sound], .choice");
 window.addEventListener("hashchange", route);
 route();
 startSync();
+listen(() => /^#\/run\//.test(location.hash) || !!$(".on-call"), (id) => { const to = `#/call/${id}`; if (location.hash === to) { if (!$(".call, .on-call")) route(); } else location.hash = to; });
+Calls.refresh(callQueue());
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

@@ -8,10 +8,15 @@
 //   POST /api/progress                  → progress JSON → { code }
 //   GET  /api/progress/OSO-XXXXX-XXXXX  → saved progress
 //   PUT  /api/progress/OSO-XXXXX-XXXXX  → replace saved progress
+//          /api/calls/…                  → calls to this device (see ../../worker/calls.js)
 //
 // Optional secret APP_PASSCODE: when set, API calls need header x-app-passcode.
 
 import { JUDGE_MODEL, cleanJudgeRequest, judgeMessages, parseJudge } from "../public/js/judge.js";
+
+import { calls } from "../../worker/calls.js"; // shared with Skit Spanish
+
+export { Caller } from "../../worker/calls.js";
 
 const STT_MODEL = "@cf/openai/whisper-large-v3-turbo";
 const TTS_MODEL = "@cf/deepgram/aura-2-en";
@@ -25,10 +30,12 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
-    if (env.APP_PASSCODE && request.headers.get("x-app-passcode") !== env.APP_PASSCODE) {
+    // "Later" is tapped on a notification, which can’t send the passcode; the device id is the key.
+    if (env.APP_PASSCODE && !/^\/api\/calls\/[^/]+\/later$/.test(url.pathname) && request.headers.get("x-app-passcode") !== env.APP_PASSCODE) {
       return json({ error: "passcode required" }, 401);
     }
     try {
+      if (url.pathname.startsWith("/api/calls/")) return await calls(request, env, url.pathname.slice("/api/calls/".length));
       const pm = url.pathname.match(/^\/api\/progress(?:\/([^/]+))?$/);
       if (pm) return await progress(request, env, pm[1]);
       switch (`${request.method} ${url.pathname}`) {

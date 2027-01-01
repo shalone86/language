@@ -72,7 +72,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function playThrough(url, rate, id) {
   return new Promise((resolve, reject) => {
-    const done = () => { player.onended = player.onpause = player.onerror = null; clearTimeout(timer); resolve(); };
+    // A clip that was cut off settles late; it must not remove the handlers of the clip that replaced it.
+    const done = () => { if (player.onended === done) player.onended = player.onpause = player.onerror = null; clearTimeout(timer); resolve(); };
     player.onended = player.onpause = done;
     player.onerror = () => { done(); reject(new Error("Audio could not be played.")); };
     const timer = setTimeout(done, 30000);

@@ -9,6 +9,8 @@
 // "moments" are everyday situations we wrote. They're NOT scored: the bear uses them to teach,
 // and the result says whether those choices lean the same way as the answers.
 
+import { MORE_TESTS } from "./tests2.js";
+
 export const ANSWERS = ["Not me at all", "Not really me", "In between", "Mostly me", "Totally me"];
 
 const q = (scale, text, rev = false) => ({ scale, text, rev });
@@ -79,7 +81,7 @@ export const TESTS = [
     },
   },
   {
-    id: "optimist", emoji: "🌤️", title: "Optimist or worrier?",
+    id: "optimist", care: (s) => s.worry >= 75 || s.outlook <= 25, emoji: "🌤️", title: "Optimist or worrier?",
     sub: "What you expect, and how loud your worry is",
     intro: "You can be hopeful and still worry a lot. Plenty of people are both. So I look at your hope and your worry separately.",
     main: "outlook",
@@ -143,7 +145,7 @@ export const TESTS = [
       },
     },
   },
+  ...MORE_TESTS,
 ];
 
 export const testById = (id) => TESTS.find((t) => t.id === id);
-export const COMING = ["🗂️ Planner or go with the flow?", "🌊 How do you handle stress?", "🤝 How do you treat people?"];

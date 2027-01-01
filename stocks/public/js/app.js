@@ -3,6 +3,7 @@
 // questions test understanding: pick an answer, fill in the key word, then explain it yourself.
 
 import { SKITS, LEVELS, TYPES, skitById, skitsInLevel, unlockNeed, allTerms } from "./data/skits.js";
+import { COACH } from "./data/cast.js";
 import { pickNext, dailyOrder } from "./pick.js";
 import { ROUNDS, nextRound, roundOpen, relativeDay, localDay, addDays, inAppBrowser } from "./progress.js";
 import { keywordCheck, buildQuiz } from "./grade.js";
@@ -13,6 +14,8 @@ import { speak, stop, prefetch, browserVoices } from "./tts.js";
 import { health, transcribe, judge } from "./api.js";
 import { sfx, installClickSounds } from "./sound.js";
 import { startSync, restore, onStatus, status as syncStatus, syncSoon } from "./sync.js";
+import * as Calls from "./calls.js";
+import { ring, panel, listen, stopRinging } from "./callui.js";
 import * as S from "./store.js";
 
 const app = document.getElementById("app");
@@ -56,10 +59,12 @@ const routes = [
   [/^progress$/, viewProgress],
   [/^terms$/, viewTerms],
   [/^settings$/, viewSettings],
+  [/^call\/([\w-]+)$/, viewCall],
 ];
 
 function route() {
   leave();
+  stopRinging();
   const path = location.hash.replace(/^#\/?/, "");
   for (const [re, fn] of routes) {
     const m = path.match(re);
@@ -180,6 +185,7 @@ function viewHome() {
       <p class="lede">Everything about stocks and how to make money in them, with the rules of Warren Buffett, William O’Neil and Wallstreet Trapper. Short scenes with a coach and a classmate: say your lines out loud, then explain it your way.</p>
       <a class="btn primary big" href="#/skit/${next.id}">▶ ${np.rounds ? `Round ${nextRound(np.rounds)}` : "Start"}: ${esc(next.title)}</a>
       ${st.due ? `<p><a class="btn" href="#/review">🔁 Review ${plural(st.due, "term")}</a></p>` : ""}
+      ${Calls.config().on || Calls.support() === "none" ? "" : `<p><a class="btn small" href="#/settings">📞 Let them call you, 1 to 10 times a day</a></p>`}
       <p class="stats">
         <a href="#/progress">🔥 <b>${st.current}</b> day streak</a>
         <a href="#/terms"><b>${st.terms}</b> terms</a>
@@ -309,21 +315,22 @@ function closeSheet() { document.getElementById("sheet")?.classList.remove("show
 
 // ───────────────────────── the stage ─────────────────────────
 
-function startSkit(skit, round = 1) {
+function startSkit(base, round = 1, call = false) {
+  const skit = call ? asCall(base) : base;
   S.startSkit(skit.id);
   if (S.settings().lastType !== skit.type) S.setSetting("lastType", skit.type);
   S.askToKeepData();
   P = {
-    skit, round, i: 0, token: Symbol("skit"),
-    turns: skit.lines.filter((l) => l.who === "me").length, firstTry: 0, practiced: new Set(),
+    skit, base, call, round, i: 0, token: Symbol("skit"),
+    turns: skit.lines.filter((l) => l.who === "me" && !l.answer).length, firstTry: 0, practiced: new Set(),
     tries: 0, rec: null,
   };
-  if (S.settings().speak) prefetch(skit.lines.filter((l) => l.who !== "me").map((l) => [l.text, skit.cast[l.who].voice]));
+  if (S.settings().speak) prefetch(skit.lines.filter((l) => skit.cast[l.who]).map((l) => [l.text, skit.cast[l.who].voice]));
   render(`
     <div class="stage">
       <div class="stage-head">
         <a href="#/skit/${skit.id}" class="back" aria-label="Leave">✕</a>
-        <div class="stage-title"><b>${esc(skit.title)}</b> <span class="muted">· Round ${round}: ${esc(ROUNDS[round - 1].name)}</span></div>
+        <div class="stage-title"><b>${call ? `📞 ${esc(callerOf(base).name)} · ` : ""}${esc(skit.title)}</b> <span class="muted">· Round ${round}: ${esc(ROUNDS[round - 1].name)}</span></div>
         <div class="bar" aria-hidden="true"><i id="bar"></i></div>
       </div>
       <ol class="convo" id="convo" aria-live="polite"></ol>
@@ -343,6 +350,11 @@ async function advance() {
   while (P && P.token === tok && P.i < P.skit.lines.length) {
     const line = P.skit.lines[P.i];
     updateBar();
+    if (line.who === "scene") {
+      document.getElementById("convo").insertAdjacentHTML("beforeend", `<li class="scene-line muted small">${esc(line.text)}</li>`);
+      P.i++;
+      continue;
+    }
     if (line.who !== "me") {
       const c = P.skit.cast[line.who];
       const li = document.createElement("li");
@@ -350,7 +362,7 @@ async function advance() {
       li.innerHTML = `<span class="name">${esc(c.name)}</span><p>${esc(line.text)}</p>`;
       document.getElementById("convo").append(li);
       scrollDown(li);
-      if (S.settings().speak) {
+      if (S.settings().speak || P.call) {
         li.classList.add("speaking");
         try { await speak(line.text, { voice: c.voice, gender: c.gender }); } catch { await sleep(900); }
         li.classList.remove("speaking");
@@ -382,7 +394,7 @@ function renderTurn(turn) {
   P.tries = 0;
   P.resolved = false;
   P.peeked = false;
-  const mode = turnMode(turn, P.round);
+  const mode = turn.answer ? "repeat" : turnMode(turn, P.round);
   const li = document.createElement("li");
   li.className = `turn mode-${mode}`;
   li.dataset.mode = mode;
@@ -395,7 +407,7 @@ function renderTurn(turn) {
     return;
   }
   const line = lineOf(turn);
-  const own = acceptsOwnWords(mode, P.skit.level);
+  const own = !turn.answer && acceptsOwnWords(mode, P.skit.level);
   const shown = mode === "repeat" ? `<p class="line">${esc(line)}</p>`
     : mode === "blanks" ? `<p class="line masked">${maskLine(line, turn.term ?? "").map((p) => (p.hidden ? `<button type="button" class="blank" data-word="${esc(p.text)}" style="--w:${Math.max(2, p.text.length)}ch" aria-label="hidden word, tap to show">___</button>` : esc(p.text))).join("")}</p>`
     : `<p class="line veiled" aria-hidden="true">${esc(line)}</p>`;
@@ -418,7 +430,17 @@ function renderTurn(turn) {
   document.getElementById("convo").append(li);
   scrollDown(li);
   bindSpeak(li, turn, mode, line);
-  if (echoes(mode, P.skit.level) && S.settings().speak) speak(line, ME_VOICE).catch(() => {});
+  const echo = !turn.answer && echoes(mode, P.skit.level) && S.settings().speak ? speak(line, ME_VOICE).catch(() => {}) : null;
+  if (P.call) listenFor(li, turn, mode, line, echo);
+}
+
+/** On a call the mic opens by itself once the line has been said. Tapping anything first wins. */
+async function listenFor(li, turn, mode, line, echo) {
+  const tok = P.token;
+  await echo;
+  if (P?.token !== tok || P.resolved || P.busy || P.rec?.state === "recording" || !li.isConnected || !micSupported()) return;
+  if (li.querySelector("[data-type]")?.hidden === false) return;
+  record(li, turn, mode, line);
 }
 
 function bindSpeak(li, turn, mode, line) {
@@ -481,6 +503,7 @@ async function check(li, turn, mode, line, said) {
   const r = scoreLine(line, said);
   const label = li.querySelector(".mic-label");
   if (r.result === "nothing") { P.tries--; label.textContent = "I didn’t catch that. Tap 🎙️ and say it a little louder."; return; }
+  if (turn.answer) return resolve(li, turn, true, "", false, { said });
   if (isPass(r)) return resolve(li, turn, true, whyOf(turn), false, { said, words: r.words, line });
   if (acceptsOwnWords(mode, P.skit.level)) {
     label.textContent = "Checking your answer…";
@@ -507,7 +530,7 @@ async function check(li, turn, mode, line, said) {
 
 /** The coach's last line before this turn, for the meaning check. */
 function contextLine() {
-  for (let k = P.i - 1; k >= 0; k--) { const l = P.skit.lines[k]; if (l.who !== "me") return `${P.skit.cast[l.who].name}: ${l.text}`; }
+  for (let k = P.i - 1; k >= 0; k--) { const l = P.skit.lines[k]; if (P.skit.cast[l.who]) return `${P.skit.cast[l.who].name}: ${l.text}`; }
   return "";
 }
 
@@ -571,8 +594,10 @@ function resolve(li, turn, ok, why, revealed = false, heard = null) {
   P.resolved = true;
   if (P.rec?.state === "recording") P.rec.cancel();
   const firstTry = ok && P.tries === 1 && !P.peeked;
-  if (firstTry) P.firstTry++;
-  S.recordAnswer({ correct: firstTry });
+  if (!turn.answer) {
+    if (firstTry) P.firstTry++;
+    S.recordAnswer({ correct: firstTry });
+  }
   if (ok && turn.term) {
     const term = P.skit.terms.find((t) => t.t === turn.term);
     if (term) { S.learnTerm(P.skit.id, term); P.practiced.add(term.t); }
@@ -608,10 +633,16 @@ function resolve(li, turn, ok, why, revealed = false, heard = null) {
   }, { once: true });
   scrollDown(li);
   if (revealed) li.classList.add("revealed");
+  // On a call nobody should have to tap: the coach says why, then the talk goes on.
+  if (P.call && ok) {
+    const tok = P.token, said = turn.answer ? "" : whyOf(turn);
+    (said ? speak(said, COACH).catch(() => sleep(2500)) : sleep(500)).then(() => { if (P?.token === tok && next.isConnected) next.click(); });
+  }
 }
 
 function finishSkit() {
-  const skit = P.skit, round = P.round;
+  const skit = P.base, round = P.round, call = P.call;
+  if (call) sfx.hangup();
   const before = LEVELS.map((L) => levelUnlocked(L.n));
   const was = S.skitProgress(skit.id).rounds ?? 0;
   S.finishSkit(skit.id, round);
@@ -624,6 +655,7 @@ function finishSkit() {
   const li = document.createElement("li");
   li.className = "finish";
   li.innerHTML = `
+    ${call ? `<p class="muted">📞 Call ended</p>` : ""}
     <h2>${pick(["Lesson banked.", "That’s a wrap!", "Nice work!"])}</h2>
     <p class="big-rounds">${roundsHtml(Math.max(was, round))}</p>
     <p><b>Round ${round} · ${esc(ROUNDS[round - 1].name)}</b> done. ${P.firstTry} of ${P.turns} right on the first try.</p>
@@ -838,12 +870,15 @@ async function viewSettings() {
       </label>
       <p id="health" class="muted small">Checking…</p>
     </section>
+    <section class="panel" id="calls"></section>
     <section class="panel">
       <h2>Start over</h2>
       <p class="small">Erases progress on this device. Your online copy stays, so you could bring it back with your save code.</p>
       <button type="button" class="btn small danger" id="reset">Erase progress on this device</button>
     </section>
     <p class="muted small">For learning only. Not financial advice. Company names in the skits are made up.</p>`);
+  panel(document.getElementById("calls"), { app: "Skit Stocks", caller: "Coach Dre or Maya", code: S.cloud().code, queue: callQueue, toast,
+    blurb: "Coach Dre and Maya call you during the day. Pick up, say hello, and talk through a skit with them." });
   app.querySelectorAll("[data-set]").forEach((el) => el.addEventListener("change", () => S.setSetting(el.dataset.set, el.checked)));
   app.querySelectorAll("[data-sel]").forEach((el) => el.addEventListener("change", () => S.setSetting(el.dataset.sel, el.value)));
   app.querySelectorAll("[data-text]").forEach((el) => el.addEventListener("change", () => S.setSetting(el.dataset.text, el.value.trim())));
@@ -859,6 +894,48 @@ async function viewSettings() {
   const h = await health(true);
   const el = document.getElementById("health");
   if (el) el.textContent = h.judge ? "✅ Online: AI voices and the explanation checker are on." : "⚪ Offline: explanations are checked by keywords, and the device voice is used.";
+}
+
+// ───────────────────────── calls ─────────────────────────
+// Coach Dre or Maya "calls": a notification (sw.js), the ringing screen (callui.js), then a skit by voice.
+
+const callerOf = (skit) => skit.cast[skit.lines.find((l) => skit.cast[l.who]).who];
+/** Skits with a chart need eyes and a tap, so they're not for the phone. */
+const phoneable = (skit) => !skit.lines.some((l) => l.chart);
+
+/** The next skits to call about: fresh ones first, as Start would pick them. */
+function callQueue(n = 12) {
+  let pool = skitsInLevel(currentLevel()).filter(phoneable);
+  const out = [];
+  let after = null, lastType = S.settings().lastType;
+  while (pool.length && out.length < n) {
+    const s = pickNext(pool, (id) => S.skitProgress(id), { after, lastType });
+    pool = pool.filter((x) => x !== s);
+    after = s.id; lastType = s.type;
+    out.push({ skit: s.id, name: callerOf(s).name, title: s.title, flag: TYPES[s.type].icon });
+  }
+  return out;
+}
+
+/** The skit as a phone call: you pick up, they say hello, and goodbye at the end. */
+function asCall(skit) {
+  const caller = callerOf(skit), coach = caller.name === COACH.name;
+  const say = (text) => ({ who: "caller", text });
+  return { ...skit, cast: { ...skit.cast, caller }, lines: [
+    { who: "me", ask: "Pick up and say hello.", say: "Hello?", answer: true },
+    say(coach ? "Hey, it’s Coach Dre. Got a few minutes to talk stocks?" : "Hi, it’s Maya! Got a few minutes? I’ve been thinking about stocks again."),
+    { who: "scene", text: `${skit.title}: ${skit.scene}` }, ...skit.lines,
+    say(coach ? "Good work. That’s how you build it, one call at a time. Talk soon!" : "Thanks, that really helped! I’ll call you later. Bye!")] };
+}
+
+function viewCall(id) {
+  const found = skitById(id), skit = found && levelUnlocked(found.level) ? found : skitById(callQueue(1)[0].skit), who = callerOf(skit);
+  render("");
+  ring(app, { kind: "Skit Stocks", face: esc(who.name.split(" ").at(-1)[0]), badge: TYPES[skit.type].icon, name: who.name, about: skit.title, tip: "Pick up and say hello. Then just talk: the mic opens by itself on your turn." }, {
+    onYes: () => startSkit(skit, nextRound(S.skitProgress(skit.id).rounds ?? 0), true),
+    onEnd: () => { location.hash = "#/"; }, toast,
+  });
+  prefetch(asCall(skit).lines.filter((l) => l.text && l.who !== "scene").slice(0, 3).map((l) => [l.text, (skit.cast[l.who] ?? who).voice]));
 }
 
 // ───────────────────────── boot ─────────────────────────
@@ -878,3 +955,5 @@ installClickSounds();
 startSync();
 onStatus(() => { const el = document.querySelector("[data-sync-status]"); if (el) el.textContent = syncLine(); });
 route();
+listen(() => !!P, (id) => { const to = `#/call/${id}`; if (location.hash === to) { if (!P && !app.querySelector(".call")) route(); } else location.hash = to; });
+Calls.refresh(callQueue());

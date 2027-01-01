@@ -1,4 +1,5 @@
 // Calls: once a learner turns them on, a character "calls" 1–10 times a day to go over a skit.
+// Skit Spanish, Skit Stocks and Know You all use this file (each Worker keeps its own devices and keys).
 //
 // Each device has one Durable Object (named by a random id that only the device knows). It keeps
 // the push subscription, how many calls, between which hours and in which time zone, plus a short
@@ -15,7 +16,6 @@
 import { sendPush } from "./push.js";
 
 export const MAX_CALLS = 10;
-const SUBJECT = "https://hablar.shalonely.com"; // push services want a contact; the site itself
 const QUIET_AFTER_DAYS = 45; // nobody has opened the app for this long: stop calling
 const GONE_LIMIT = 3; // this many "no such device" answers in a row: stop calling
 const ID_RE = /^[A-Za-z0-9_-]{22,64}$/;
@@ -166,7 +166,7 @@ export class Caller {
 
   async push(cfg, payload) {
     try {
-      return await sendPush(cfg.sub, payload, { publicKey: this.env.VAPID_PUBLIC, privateKey: this.env.VAPID_PRIVATE, subject: SUBJECT });
+      return await sendPush(cfg.sub, payload, { publicKey: this.env.VAPID_PUBLIC, privateKey: this.env.VAPID_PRIVATE, subject: this.env.SITE /* push services want a contact: the site itself */ });
     } catch (e) {
       console.error("push failed", String(e?.message ?? e));
       return 0;
@@ -186,7 +186,7 @@ export class Caller {
 
 /** Routes under /api/calls. */
 export async function calls(request, env, path) {
-  if (!env.CALLS || !env.VAPID_PUBLIC || !env.VAPID_PRIVATE) return json({ error: "calls are not set up" }, 503);
+  if (!env.CALLS || !env.SITE || !env.VAPID_PUBLIC || !env.VAPID_PRIVATE) return json({ error: "calls are not set up" }, 503);
   if (path === "key" && request.method === "GET") return json({ key: env.VAPID_PUBLIC });
   const [id, action = ""] = path.split("/");
   if (!ID_RE.test(id)) return json({ error: "not found" }, 404);

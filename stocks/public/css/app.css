@@ -480,3 +480,32 @@ body.in-skit .foot { display: none; }
 .type-group h3 { margin: 18px 0 8px; font: 600 1.05rem var(--font-display); }
 .type-group h3 small { font: 400 0.8rem var(--font-body); color: var(--muted); }
 .tabs.tabs-5 { grid-template-columns: repeat(5, 1fr); }
+
+/* ── Calls: the ringing screen ── */
+.call {
+  position: fixed; inset: 0; z-index: 30; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 24px 16px; text-align: center; color: #fff;
+  background: radial-gradient(120% 80% at 50% 0%, #2f5fa8 0%, #1b2a4a 55%, #0c1428 100%);
+}
+.call h1 { margin: 10px 0 0; font-size: clamp(2rem, 9vw, 3rem); }
+.call p { margin: 0; }
+.call-kind { font-weight: 800; opacity: 0.85; }
+.call-sub { font-size: 1.1rem; opacity: 0.9; }
+.call-about { margin-top: 10px !important; padding: 6px 16px; border-radius: 999px; background: rgb(255 255 255 / 0.14); }
+.call-tip { max-width: 26em; opacity: 0.9; }
+.call-face { position: relative; width: 132px; height: 132px; margin: 26px 0 8px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #2a1f2d; font: 800 4rem var(--font-display); }
+.call-face::before, .call-face::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--gold); animation: ring-out 2.6s ease-out infinite; }
+.call-face::after { animation-delay: 0.6s; }
+.call-face i { position: absolute; right: -4px; bottom: -2px; font: normal 2.4rem/1 sans-serif; }
+@keyframes ring-out { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.7); opacity: 0; } }
+.call-btns { display: flex; justify-content: center; gap: 26px; margin: 40px 0 26px; }
+.call-btn { display: grid; justify-items: center; gap: 8px; background: none; border: 0; color: #fff; font: 800 0.95rem var(--font-body); cursor: pointer; }
+.call-btn span { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-size: 1.9rem; }
+.call-btn.no span { background: #c62d4a; } .call-btn.wait span { background: rgb(255 255 255 / 0.2); } .call-btn.yes span { background: #17a558; animation: wiggle 1.3s infinite; }
+@keyframes wiggle { 0%, 60%, 100% { transform: rotate(0); } 70%, 90% { transform: rotate(-12deg); } 80% { transform: rotate(12deg); } }
+@media (prefers-reduced-motion: reduce) { .call-face::before, .call-face::after, .call-btn.yes span { animation: none; } }
+.calls-n { font: 800 1.5rem var(--font-display); color: var(--accent-strong); }
+#calls-range { width: 100%; height: 32px; accent-color: var(--accent); }
+.hours { align-items: end; }
+.call-face .bear { width: 104px; height: 104px; }
+.scene-line { list-style: none; text-align: center; padding: 2px 12px; }

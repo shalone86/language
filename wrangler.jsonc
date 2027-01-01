@@ -19,7 +19,7 @@
   "durable_objects": { "bindings": [{ "name": "CALLS", "class_name": "Caller" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Caller"] }],
   // Public half of the push key. The private half is the secret VAPID_PRIVATE.
-  "vars": { "VAPID_PUBLIC": "BE8uQVfjc1mXsGsJHhqEqQ6ae1sg0NyerMk6THilIvNoE5yTpCS0I1hLwaxSDUQ3lD6YZs9dZePx2MlFuDuXU-o" },
+  "vars": { "SITE": "https://hablar.shalonely.com", "VAPID_PUBLIC": "BE8uQVfjc1mXsGsJHhqEqQ6ae1sg0NyerMk6THilIvNoE5yTpCS0I1hLwaxSDUQ3lD6YZs9dZePx2MlFuDuXU-o" },
   "observability": { "enabled": true },
   "workers_dev": true,
   "routes": [{ "pattern": "hablar.shalonely.com", "custom_domain": true }]

@@ -9,6 +9,7 @@ Learn investing and the stock market through short interactive skits, like Skit 
 - **More freedom as levels get harder:** in levels 1–2 rounds 1 and 2 want the line itself; from level 3, round 2 also accepts your own correct wording; round 3 always does.
 - **Charts you tap:** support and resistance, higher lows, the double-top neckline and breakdown, the golden cross, RSI above 70. Prices are generated (no data feed) so every pattern is a clean textbook example.
 - **Numbers** in lines are matched whether you say "seventy-two" or Whisper writes "72".
+- **They call you:** turn on *Calls* in Settings and Coach Dre or Maya "calls" 1–10 times a day between the hours you choose. You pick up, say hello and do a skit by voice: the mic opens by itself and the talk moves on without tapping. Skits with charts stay off the phone.
 - **Review:** every term you get right comes back as a quiz after 1, 3, 7, 14, 30 and 60 days.
 - **Progress:** streak, best streak, days used, last day, terms learned, questions answered, first-try accuracy, rounds, a practice calendar, plus a **save code** that keeps an online copy, so a phone that clears its data doesn't lose anything.
 
@@ -23,7 +24,7 @@ npm install
 npm run deploy:stocks        # → https://stocks.shalonely.com (and skit-stocks.<you>.workers.dev)
 ```
 
-Uses Workers AI (Whisper for spoken answers, Aura-2 English voices, Llama 3.3 for checking explanations) and a KV namespace for save codes (`wrangler.jsonc`).
+Uses Workers AI (Whisper for spoken answers, Aura-2 English voices, Llama 3.3 for checking explanations) a KV namespace for save codes, and a Durable Object per device for calls (`wrangler.jsonc`; the server part is `../worker/calls.js`, shared by all three apps). The secret `VAPID_PRIVATE` pairs with `VAPID_PUBLIC`.
 
 ## Develop
 
