@@ -43,4 +43,4 @@ npm test                     # from the repo root: runs both apps' tests
 | `public/js/app.js` | Home, skit player, review, progress, terms, settings |
 | `public/js/store.js`, `progress.js`, `sync.js` | Progress, streaks, review schedule and save codes (same design as Skit Spanish) |
 | `worker/index.js` | Cloudflare Worker API |
-| `design/icon.cjs` | The icon: the Polar World bear-hug bear holding a rising chart |
+| `../design/polar-world/beach/` | The icon and banner (`design/icon.cjs` made the earlier icon) |

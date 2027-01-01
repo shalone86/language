@@ -6,8 +6,7 @@
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   "ai": { "binding": "AI" },
   // Results saved under a save code, only for people who ask for one.
-  // No id yet: the namespace is created at the first deploy, then its id goes here.
-  "kv_namespaces": [{ "binding": "PROGRESS" }],
+  "kv_namespaces": [{ "binding": "PROGRESS", "id": "5eb79ba8821b4ee8aec214e42538d3b9" }],
   "observability": { "enabled": true },
   "workers_dev": true,
   "routes": [{ "pattern": "know.shalonely.com", "custom_domain": true }]

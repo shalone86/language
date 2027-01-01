@@ -28,4 +28,4 @@ Uses Workers AI (the bear's voice) and a KV namespace for save codes.
 | `public/js/app.js` | All the screens |
 | `public/js/store.js`, `sync.js` | Results on the phone, and the optional save code |
 | `worker/index.js` | Cloudflare Worker API |
-| `design/icon.cjs` | The icon: the Polar World bear hugging a mirror |
+| `../design/polar-world/beach/` | The icon and banner |

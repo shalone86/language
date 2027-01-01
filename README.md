@@ -1,6 +1,6 @@
 # 🐻‍❄️ Skit Spanish by Polar World
 
-<img src="public/icon.svg" width="120" alt="Logo: a polar bear peeking over the world, hugging it">
+<img src="public/icons/icon-512.png" width="120" alt="Logo: a polar bear relaxing in a beach chair on top of the world">
 
 **Spanish the way each country really speaks it, out loud.**
 
@@ -58,6 +58,7 @@ npx wrangler dev  # local dev (the AI binding calls your Cloudflare account)
 | `public/js/data/dialects.js` | How each country talks: sounds, grammar, habits, words, phone greetings |
 | `public/js/calls.js`, `worker/calls.js`, `worker/push.js` | The characters calling you: settings, schedule, notifications |
 | `public/js/audio.js`, `wav.js`, `tts.js`, `api.js` | Mic, WAV and voice helpers, from articulation |
-| `design/polar-world/` | Polar World logos. The app icon is the bear-hug bear (`3-bear-hug.svg`); `app-icons.cjs` builds `public/icon.svg` from it. The one-line wordmark is `5c`/`5d` |
+| `design/polar-world/beach/` | The current logo: one master picture per app and the banner. `cut.py` makes every size |
+| `design/polar-world/` | Earlier logos. The first app icon was the bear-hug bear (`3-bear-hug.svg`); `app-icons.cjs` builds it. The one-line wordmark is `5c`/`5d` |
 | `design/logo/` | The earlier beach-chair logo (no longer used) |
 | `worker/index.js` | Cloudflare Worker API (`/api/health`, `/api/transcribe`, `/api/tts`, `/api/judge`) |

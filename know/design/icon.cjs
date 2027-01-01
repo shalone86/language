@@ -1,5 +1,6 @@
+// EARLIER LOGO. The apps now use the beach-chair bear: design/polar-world/beach/cut.py.
 // Know You icon: the Polar World bear-hug bear hugging a round mirror, with its own face looking back.
-//   node icon.cjs   → writes icon.svg, icon-maskable.svg here and ../public/icon.svg
+//   node icon.cjs   → writes icon.svg, icon-maskable.svg here
 const fs = require("fs");
 const src = fs.readFileSync(`${__dirname}/../../design/polar-world/3-bear-hug.svg`, "utf8").split("\n");
 const NAVY = "#1b2a4a", PURPLE = "#7b2cbf";
@@ -17,4 +18,3 @@ const art = [...src.slice(2, globe), mirror, ...src.slice(end + 1)].join("\n").r
 const out = (scale, rx) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512"${rx ? ` rx="${rx}"` : ""} fill="#e8f6fd"/><g transform="translate(256 256) scale(${scale}) translate(-256 -297)">${art}</g></svg>\n`;
 fs.writeFileSync(`${__dirname}/icon.svg`, out(0.86, 112));
 fs.writeFileSync(`${__dirname}/icon-maskable.svg`, out(0.74));
-fs.writeFileSync(`${__dirname}/../public/icon.svg`, out(0.86, 112));

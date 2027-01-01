@@ -82,7 +82,7 @@ function viewHome() {
   const run = S.run();
   render(`
     <section class="hero">
-      <img class="hero-logo" src="icon.svg" alt="" width="112" height="112">
+      <img class="hero-banner" src="icons/banner.webp" alt="Another glorious day: a polar bear relaxing on top of the world" width="1200" height="675">
       <p class="eyebrow">Polar World</p>
       <h1>Who are you?</h1>
       <p class="lede">Take a short test. I’ll tell you what your answers say about you, and one thing to try.</p>

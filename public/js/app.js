@@ -148,7 +148,7 @@ function viewHome() {
   const tab = currentLevel(c);
   render(`
     <section class="hero">
-      <img class="hero-logo" src="icon.svg" alt="" width="112" height="112">
+      <img class="hero-banner" src="icons/banner.webp" alt="Another glorious day: a polar bear relaxing on top of the world" width="1200" height="675">
       <p class="eyebrow">Skit Spanish · by Polar World</p>
       <h1>Habla sin miedo.</h1>
       <p class="lede">Live a day in ${PLACE[c]}: chores at home, work, school, the street, meeting people. The AI plays everyone else, you play you. Say your lines out loud and the app tells you if they came through.</p>

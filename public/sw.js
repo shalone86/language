@@ -1,13 +1,13 @@
 // Offline support (same strategy as articulation): network first for the app so updates show
 // right away, cache first for fonts and voice clips. Speech checks always need the network.
 
-const VERSION = "v16";
+const VERSION = "v17";
 const SHELL = `shell-${VERSION}`;
 const RUNTIME = "runtime-v2";
 
 const ASSETS = [
-  "./", "index.html", "manifest.webmanifest", "icon.svg", "apple-touch-icon.png",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png", "css/app.css",
+  "./", "index.html", "manifest.webmanifest", "apple-touch-icon.png",
+  "icons/logo.png", "icons/banner.webp", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png", "css/app.css",
   "js/app.js", "js/api.js", "js/audio.js", "js/calls.js", "js/judge.js", "js/progress.js", "js/review.js", "js/score.js", "js/sound.js", "js/store.js", "js/sync.js", "js/tts.js", "js/wav.js",
   "js/data/skits.js", "js/data/dialects.js", "js/data/skits/es.js", "js/data/skits/co.js", "js/data/skits/ar.js", "js/data/skits/pe.js", "js/data/skits/cl.js", "js/data/skits/pr.js", "js/data/skits/build.js", "js/data/skits/mx1.js", "js/data/skits/mx2.js", "js/data/skits/mx3.js", "js/data/skits/mx4.js", "js/data/skits/mx-vida1.js", "js/data/skits/mx-vida2.js", "js/data/skits/mx-vida3.js", "js/data/skits/mx-vida4.js", "js/pick.js",
 ];

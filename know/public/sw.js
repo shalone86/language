@@ -1,13 +1,13 @@
 // Offline support (same strategy as articulation): network first for the app so updates show
 // right away, cache first for fonts and voice clips.
 
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = `shell-${VERSION}`;
 const RUNTIME = "runtime-v1";
 
 const ASSETS = [
-  "./", "index.html", "manifest.webmanifest", "icon.svg", "apple-touch-icon.png",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png", "css/app.css",
+  "./", "index.html", "manifest.webmanifest", "apple-touch-icon.png",
+  "icons/logo.png", "icons/banner.webp", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png", "css/app.css",
   "js/app.js", "js/api.js", "js/puzzles.js", "js/score.js", "js/sound.js", "js/store.js", "js/sync.js", "js/tts.js", "js/data/tests.js",
 ];
 

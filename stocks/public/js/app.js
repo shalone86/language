@@ -174,7 +174,7 @@ function viewHome() {
   const st = S.stats();
   render(`
     <section class="hero">
-      <img class="hero-logo" src="icon.svg" alt="" width="112" height="112">
+      <img class="hero-banner" src="icons/banner.webp" alt="Another glorious day: a polar bear relaxing on top of the world" width="1200" height="675">
       <p class="eyebrow">Skit Stocks · by Polar World</p>
       <h1>Learn the market by talking it through.</h1>
       <p class="lede">Everything about stocks and how to make money in them, with the rules of Warren Buffett, William O’Neil and Wallstreet Trapper. Short scenes with a coach and a classmate: say your lines out loud, then explain it your way.</p>

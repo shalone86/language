@@ -1,6 +1,7 @@
+// EARLIER LOGO. The apps now use the beach-chair bear: design/polar-world/beach/cut.py.
 // Skit Stocks icon: the Polar World bear-hug bear, hugging a ball with a rising stock chart
 // instead of the globe. Reads design/polar-world/3-bear-hug.svg and swaps the globe (lines 10–17).
-//   node icon.cjs   → writes icon.svg, icon-maskable.svg here and ../public/icon.svg
+//   node icon.cjs   → writes icon.svg, icon-maskable.svg here
 const fs = require("fs");
 const src = fs.readFileSync(`${__dirname}/../../design/polar-world/3-bear-hug.svg`, "utf8").split("\n");
 const NAVY = "#1b2a4a", GREEN = "#22c55e", RED = "#f87171", BALL = "#1f3a66";
@@ -34,5 +35,4 @@ const tile = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" widt
 const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" fill="${ICE}"/>${place(0.74)}</svg>\n`;
 fs.writeFileSync(`${__dirname}/icon.svg`, tile);
 fs.writeFileSync(`${__dirname}/icon-maskable.svg`, maskable);
-fs.writeFileSync(`${__dirname}/../public/icon.svg`, tile);
-console.log("wrote icon.svg, icon-maskable.svg, public/icon.svg");
+console.log("wrote icon.svg, icon-maskable.svg");

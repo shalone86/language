@@ -1,5 +1,6 @@
+// EARLIER LOGO. The apps now use the beach-chair bear: design/polar-world/beach/cut.py.
 // Builds the Skit Spanish app icons from the bear-hug concept (3-bear-hug.svg).
-//   node app-icons.cjs   → writes ../../public/icon.svg and app-icon-maskable.svg here
+//   node app-icons.cjs   → writes app-icon-maskable.svg here
 // The art (ears to the bottom of the globe) is scaled to sit centred with room to breathe:
 // in the rounded tile, and inside the 80% safe circle for Android's cropped (maskable) icons.
 const fs = require("fs");
@@ -12,5 +13,4 @@ const tile = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" widt
 const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" fill="${ICE}"/>${place(0.74)}</svg>\n`;
 fs.writeFileSync(`${__dirname}/app-icon.svg`, tile);
 fs.writeFileSync(`${__dirname}/app-icon-maskable.svg`, maskable);
-fs.writeFileSync(`${__dirname}/../../public/icon.svg`, tile);
-console.log("wrote app-icon.svg, app-icon-maskable.svg, public/icon.svg");
+console.log("wrote app-icon.svg, app-icon-maskable.svg");
